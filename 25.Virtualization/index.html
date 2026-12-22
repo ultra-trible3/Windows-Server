@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux Mastery & Command Reference Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --border: #334155;
+            --code-bg: #090d16;
+            --tag-bg: #0369a1;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #0f172a;
+            --text-muted: #64748b;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --border: #cbd5e1;
+            --code-bg: #f8fafc;
+            --tag-bg: #e0f2fe;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        button.theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        button.theme-toggle:hover {
+            background: var(--border);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .badge {
+            background: var(--tag-bg);
+            color: var(--accent);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        [data-theme="light"] .badge {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .card-body {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .command-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .command-item {
+            background: var(--code-bg);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            border-left: 3px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .command-item span {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+<div class="container">
+    <header>
+        <h1>Linux System & Command Reference</h1>
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="Search commands, files, concepts...">
+            <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="filterCategory('all')">All Topics</button>
+        <button class="tab-btn" onclick="filterCategory('users')">Users & Groups</button>
+        <button class="tab-btn" onclick="filterCategory('permissions')">Permissions & Sudo</button>
+        <button class="tab-btn" onclick="filterCategory('process')">Processes & System</button>
+        <button class="tab-btn" onclick="filterCategory('files')">Files, Search & Text</button>
+        <button class="tab-btn" onclick="filterCategory('archive')">Compression & Tar</button>
+        <button class="tab-btn" onclick="filterCategory('packages')">Package Managers</button>
+        <button class="tab-btn" onclick="filterCategory('hierarchy')">FHS Directory Tree</button>
+    </div>
+
+    <div class="grid" id="cardGrid">
+
+        <!-- Users & Groups -->
+        <div class="card" data-category="users">
+            <div class="card-header">
+                <div class="card-title">User Management</div>
+                <span class="badge">Users</span>
+            </div>
+            <div class="card-body">
+                Manage user accounts, passwords, and lifecycles safely on the system.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">useradd <span>Create user</span></li>
+                <li class="command-item">usermod <span>Modify user parameters</span></li>
+                <li class="command-item">userdel -r <span>Delete user + home dir</span></li>
+                <li class="command-item">passwd &lt;user&gt; <span>Change user password</span></li>
+                <li class="command-item">chage <span>Password aging policy</span></li>
+            </ul>
+        </div>
+
+        <div class="card" data-category="users">
+            <div class="card-header">
+                <div class="card-title">Group Management</div>
+                <span class="badge">Groups</span>
+            </div>
+            <div class="card-body">
+                Organize users into collective groups for shared permission control.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">groupadd <span>Create a new group</span></li>
+                <li class="command-item">groupmod <span>Modify group properties</span></li>
+                <li class="command-item">groupdel <span>Delete a group</span></li>
+                <li class="command-item">gpasswd <span>Manage group passwords</span></li>
+                <li class="command-item">groups <span>Show current user's groups</span></li>
+                <li class="command-item">find / -nogroup <span>Find orphaned files</span></li>
+            </ul>
+        </div>
+
+        <div class="card" data-category="users">
+            <div class="card-header">
+                <div class="card-title">System Account Files</div>
+                <span class="badge">Config</span>
+            </div>
+            <div class="card-body">
+                Core system configuration files governing authentication and groups.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">/etc/passwd <span>User accounts info</span></li>
+                <li class="command-item">/etc/shadow <span>Encrypted passwords</span></li>
+                <li class="command-item">/etc/group <span>System groups definition</span></li>
+                <li class="command-item">/etc/gshadow <span>Secure group passwords</span></li>
+            </ul>
+        </div>
+
+        <!-- Permissions & Sudo -->
+        <div class="card" data-category="permissions">
+            <div class="card-header">
+                <div class="card-title">File Ownership & Modes</div>
+                <span class="badge">Permissions</span>
+            </div>
+            <div class="card-body">
+                Control who can read, write, or execute files and directories.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">chown owner:group file <span>Change owner/group</span></li>
+                <li class="command-item">chmod u+x,go+r file <span>Symbolic permissions</span></li>
+                <li class="command-item">chmod 755 file <span>Octal mode (rwx)</span></li>
+                <li class="command-item">umask <span>Default restricted mask</span></li>
+            </ul>
+        </div>
+
+        <div class="card" data-category="permissions">
+            <div class="card-header">
+                <div class="card-title">Sudo & Privileges</div>
+                <span class="badge">Security</span>
+            </div>
+            <div class="card-body">
+                Delegate specific administrative privileges securely using visudo.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">visudo <span>Safely edit /etc/sudoers</span></li>
+                <li class="command-item">vim /etc/sudoers <span>Direct sudoers config</span></li>
+            </ul>
+        </div>
+
+        <!-- Processes & System -->
+        <div class="card" data-category="process">
+            <div class="card-header">
+                <div class="card-title">Process Status & Monitoring</div>
+                <span class="badge">Processes</span>
+            </div>
+            <div class="card-body">
+                Inspect running tasks, PIDs, parent processes, and resource utilization.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">ps -e -f <span>Full list of all processes</span></li>
+                <li class="command-item">top <span>Interactive task manager</span></li>
+                <li class="command-item">jobs <span>Bash background jobs</span></li>
+                <li class="command-item">pgrep -x pattern <span>Exact pattern PID match</span></li>
+            </ul>
+        </div>
+
+        <div class="card" data-category="process">
+            <div class="card-header">
+                <div class="card-title">Signals & Priority Control</div>
+                <span class="badge">Control</span>
+            </div>
+            <div class="card-body">
+                Manage CPU priority tiers (niceness) and terminate/pause running tasks.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">nice -n &lt;val&gt; cmd <span>Start with custom priority</span></li>
+                <li class="command-item">renice -p &lt;pid&gt; <span>Change active process priority</span></li>
+                <li class="command-item">kill -9 &lt;PID&gt; <span>Force kill process (SIGKILL)</span></li>
+                <li class="command-item">kill -15 &lt;PID&gt; <span>Graceful terminate (SIGTERM)</span></li>
+                <li class="command-item">bg / fg <span>Resume in background/foreground</span></li>
+            </ul>
+        </div>
+
+        <div class="card" data-category="process">
+            <div class="card-header">
+                <div class="card-title">Power Management</div>
+                <span class="badge">System</span>
+            </div>
+            <div class="card-body">
+                Server power states, maintenance warnings, and shutdown protocols.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">shutdown -k now <span>Send warning message only</span></li>
+                <li class="command-item">shutdown -h time <span>Schedule shutdown</span></li>
+                <li class="command-item">poweroff / init 0 <span>Halt system immediately</span></li>
+            </ul>
+        </div>
+
+        <!-- Files, Search & Text -->
+        <div class="card" data-category="files">
+            <div class="card-header">
+                <div class="card-title">Search & Locate</div>
+                <span class="badge">Search</span>
+            </div>
+            <div class="card-body">
+                Quickly locate files across complex directory structures.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">find / -name "etc" <span>Real-time recursive search</span></li>
+                <li class="command-item">locate filename <span>Fast database search</span></li>
+                <li class="command-item">sudo updatedb <span>Update locate database</span></li>
+            </ul>
+        </div>
+
+        <div class="card" data-category="files">
+            <div class="card-header">
+                <div class="card-title">Text Filtering & Pipelines</div>
+                <span class="badge">Text Streams</span>
+            </div>
+            <div class="card-body">
+                Redirect streams, filter patterns with regex, and pipe data between tools.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">grep -in word file <span>Search pattern case-insensitive</span></li>
+                <li class="command-item">cmd 1&gt;out.txt 2&gt;&amp;1 <span>Redirect output & errors</span></li>
+                <li class="command-item">cut -d: -f1 file <span>Extract delimited columns</span></li>
+                <li class="command-item">sort / wc -w / diff <span>Text sorting & line count</span></li>
+                <li class="command-item">tee <span>Split stream to file & screen</span></li>
+            </ul>
+        </div>
+
+        <!-- Compression & Tar -->
+        <div class="card" data-category="archive">
+            <div class="card-header">
+                <div class="card-title">Compression Tools</div>
+                <span class="badge">Compress</span>
+            </div>
+            <div class="card-body">
+                Reduce file sizes using gzip, bzip2, or legacy compression utilities.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">gzip / gunzip <span>Compress/Decompress .gz</span></li>
+                <li class="command-item">bzip2 / bunzip2 <span>High compression .bz2</span></li>
+                <li class="command-item">zip file.zip dir/ <span>Zip files & directories</span></li>
+            </ul>
+        </div>
+
+        <div class="card" data-category="archive">
+            <div class="card-header">
+                <div class="card-title">Archive Management (Tar)</div>
+                <span class="badge">Archive</span>
+            </div>
+            <div class="card-body">
+                Bundle directories into archives and compress them simultaneously.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">tar cvf archive.tar /etc <span>Create archive</span></li>
+                <li class="command-item">tar tvf archive.tar <span>List contents</span></li>
+                <li class="command-item">tar xvf archive.tar <span>Extract archive</span></li>
+                <li class="command-item">tar cjvf file.tar.bz2 /etc <span>Archive + Bzip2</span></li>
+            </ul>
+        </div>
+
+        <!-- Package Managers -->
+        <div class="card" data-category="packages">
+            <div class="card-header">
+                <div class="card-title">APT Package Manager</div>
+                <span class="badge">Debian/Ubuntu</span>
+            </div>
+            <div class="card-body">
+                High-level package management for handling repositories and dependencies.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">apt update / upgrade <span>Update repos & packages</span></li>
+                <li class="command-item">apt install &lt;pkg&gt; <span>Install repository package</span></li>
+                <li class="command-item">apt install ./file.deb <span>Install local .deb package</span></li>
+                <li class="command-item">apt search / show <span>Search & inspect packages</span></li>
+            </ul>
+        </div>
+
+        <!-- FHS Directory Tree -->
+        <div class="card" data-category="hierarchy">
+            <div class="card-header">
+                <div class="card-title">Core FHS Directory Structure</div>
+                <span class="badge">Filesystem</span>
+            </div>
+            <div class="card-body">
+                Standard Linux directory tree layout and purpose of key partitions.
+            </div>
+            <ul class="command-list">
+                <li class="command-item">/boot <span>Kernel & bootloader (Grub2)</span></li>
+                <li class="command-item">/etc <span>System configuration files</span></li>
+                <li class="command-item">/home <span>Personal user directories</span></li>
+                <li class="command-item">/root <span>Root user home directory</span></li>
+                <li class="command-item">/usr <span>User binaries & libraries</span></li>
+                <li class="command-item">/var <span>Variable data, logs, cache</span></li>
+                <li class="command-item">/opt <span>Add-on application software</span></li>
+                <li class="command-item">/tmp <span>Temporary files</span></li>
+                <li class="command-item">/dev <span>Device driver files</span></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="footer-note">
+        Interactive Linux Command Reference &mdash; Built from Your Study Notes
+    </div>
+</div>
+
+<script>
+    // Theme Toggler
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        body.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    // Category Filter
+    function filterCategory(category) {
+        // Update active tab button
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Show/Hide Cards
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            if (category === 'all' || card.getAttribute('data-category') === category) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+    }
+
+    // Search Filter
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll('.card');
+        
+        cards.forEach(card => {
+            const text = card.innerText.toLowerCase();
+            if (text.includes(term)) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

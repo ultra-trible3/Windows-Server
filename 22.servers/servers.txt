@@ -1,0 +1,188 @@
+النوع	             الشكل	الاستخدام الشائع
+Tower	              🖥️       زي Desktop كبير	       شركات صغيرة/متوسطة
+Rack	              📦        بيتثبت في Rack	        Data Center / Server Room
+Blade	              🧩      وحدات داخل Chassis  	Data Center وكثافة عالية
+Dense/Modular	      🧱   عدة Nodes داخل Chassis	Virtualization / HPC
+Micro/Mini	      📦           صغير جدًا	        أحمال خفيفة ومساحات محدودة
+----------------------------------------------------------------------------------
+
+power efficient 
+reliable 
+scalable 
+
+---------------------------------------------------------------------------------------------------------------------------
+Hot-Swap / Hot-Plug: الهارد بيدخل في الـ bay ويتوصل بالـ backplane مباشرة.
+Cable-connected: الهارد بيتوصل بكابل SATA/SAS أو power cable بشكل مباشر.
+----------------------------------------------------------------------------------------------------------------------------
+HDD
+   - SAS HDD
+   - SATA HDD 
+SSD 
+   - SAS SSD
+   - SATA SSD 
+   - NVMe SSD ---> PCIe interface for (Databases,Virtualization,High-performance applications)
+-----------------------------------------------------------------------------------
+Partitioning Schemes : هما Partitioning Schemes أو طرق تنظيم وتقسيم الهارد
+- MBR 
+  - يدعم أقصى حجم Disk حوالي 2 TB عند استخدام قطاعات 512-byte التقليدية.
+   - أقصى 4 Primary Partitions، أو تستخدم Extended Partition لتجاوز ذلك.
+   - مرتبط تاريخيًا بعملية الإقلاع باستخدام BIOS.
+
+- GPT
+ - يدعم أقراص أكبر بكثير من 2TB.
+ - يسمح بعدد كبير من الـ Partitions.
+ - يستخدم عادةً مع UEFI.
+ - أكثر مقاومة لمشاكل تلف جدول التقسيم بسبب وجود نسخ احتياطية من بيانات GPT.
+
+   4TB SAS HDD
+       ↓
+      GPT
+       ↓
+ ┌─────────────┐
+ │ 1TB NTFS        │
+ ├─────────────┤
+ │ 3TB NTFS        │
+ └─────────────┘
+
+-----------------------------------------------------------------------------------
+File System : الطريقة اللي نظام التشغيل بينظم بيها الملفات على مساحة التخزين.
+- NTFS
+- FAT32
+- exFAT
+- EXT4
+- XFS
+-----------------------------------------------------------------------------------
+Server
+  │
+  ▼
+Storage Device
+  │
+  ├── SAS HDD
+  ├── SATA HDD
+  ├── SAS SSD
+  ├── SATA SSD
+  └── NVMe SSD
+          │
+          ▼
+      Partition
+          │
+          ▼
+     File System
+          │
+          ├── NTFS
+          ├── FAT32
+          ├── exFAT
+          ├── EXT4
+          └── XFS
+          │
+          ▼
+        Files
+-----------------------------------------------------------------------------------
+                             Windows Server versions
+-----------------------------------------------------------------------------------
+| Version                | Release year | Notes                |
+| ---------------------- | -----------: | -------------------- |
+| Windows Server 2025    |         2024 | Current LTSC release |
+| Windows Server 2022    |         2021 | LTSC                 |
+| Windows Server 2019    |         2018 | LTSC                 |
+| Windows Server 2016    |         2016 | LTSC                 |
+| Windows Server 2012 R2 |         2013 | End of support       |
+| Windows Server 2012    |         2012 | End of support       |
+| Windows Server 2008 R2 |         2009 | End of support       |
+| Windows Server 2008    |         2008 | End of support       |
+| Windows Server 2003 R2 |         2006 | End of support       |
+| Windows Server 2003    |         2003 | End of support       |
+| Windows 2000 Server    |         2000 | End of support       |
+------------------------------------------------------------------------------------
+Physical Disk
+    ↓
+SAS / SATA / NVMe
+    ↓
+RAID (لو موجود)
+    ↓
+MBR أو GPT
+    ↓
+Partitions
+    ↓
+NTFS / EXT4 / XFS
+    ↓
+Files
+----------------------------------------------------------------------------------
+RAID : طبقة مهمة جدًا في السيرفرات، وفكرته ببساطة هي إنك تستخدم أكثر من هارد مع بعض بطريقة معينة لتحقيق واحد
+ - حماية البيانات من تعطل هارد.
+  - زيادة سرعة القراءة/الكتابة.
+  - أو زيادة المساحة المتاحة.
+
+RAID	أقل عدد هاردات	المساحة التقريبية	تحمل الأعطال
+RAID 0	2	100%	❌ لا يتحمل
+RAID 1	2	50%	✅ هارد واحد
+RAID 5	3	(N-1)	✅ هارد واحد
+RAID 6	4	(N-2)	✅ هاردين
+RAID 10	4	50%	يعتمد على توزيع الأعطال
+----------------------------------------------------------------------------------------------
+			                DISK PART Commands 
+----------------------------------------------------------------------------------------------
+| Command                    | What it does                    | Example                    |
+| -------------------------- | ------------------------------- | -------------------------- |
+| `diskpart`                 | Opens DiskPart                  | `diskpart`                 |
+| `help`                     | Shows available commands        | `help`                     |
+| `list disk`                | Lists physical disks            | `list disk`                |
+| `list volume`              | Lists volumes/drives            | `list volume`              |
+| `list partition`           | Lists partitions                | `list partition`           |
+| `list vdisk`               | Lists virtual disks             | `list vdisk`               |
+| `select disk`              | Selects a disk                  | `select disk 0`            |
+| `select partition`         | Selects a partition             | `select partition 1`       |
+| `select volume`            | Selects a volume                | `select volume 2`          |
+| `detail disk`              | Shows disk information          | `detail disk`              |
+| `detail partition`         | Shows partition information     | `detail partition`         |
+| `detail volume`            | Shows volume information        | `detail volume`            |
+| `create partition primary` | Creates a primary partition     | `create partition primary` |
+| `delete partition`         | Deletes selected partition      | `delete partition`         |
+| `format fs=ntfs quick`     | Quick-formats as NTFS           | `format fs=ntfs quick`     |
+| `format fs=fat32 quick`    | Quick-formats as FAT32          | `format fs=fat32 quick`    |
+| `format fs=exfat quick`    | Quick-formats as exFAT          | `format fs=exfat quick`    |
+| `assign letter=E`          | Assigns drive letter E          | `assign letter=E`          |
+| `remove letter=E`          | Removes drive letter E          | `remove letter=E`           |
+| `active`                   | Marks MBR partition active      | `active`                    |
+| `clean`                    | Removes partition information   | `clean` ⚠️                 |
+| `clean all`                | Overwrites the entire disk      | `clean all` ⚠️             |
+| `convert gpt`              | Converts selected disk to GPT   | `convert gpt` ⚠️           |
+| `convert mbr`              | Converts selected disk to MBR   | `convert mbr` ⚠️           |
+| `shrink`                   | Shrinks a volume                | `shrink desired=10000`     |
+| `extend`                   | Extends a volume                | `extend`                   |
+| `offline disk`             | Takes disk offline              | `offline disk`             |
+| `online disk`              | Brings disk online              | `online disk`              |
+| `attributes disk`          | Views/changes disk attributes   | `attributes disk`          |
+| `attributes volume`        | Views/changes volume attributes | `attributes volume`        |
+| `rescan`                   | Rescans for disks               | `rescan`                   |
+| `exit`                     | Exits DiskPart                  | `exit`                     |
+---------------------------------------------------------------------------------------------
+- python 
+- web server : iis | nginx | apache 
+- Nssm : help to run the application like (Django | Node js ) as a Web Service
+   - أهميتها وقت الـ Deployment: بتسهل جداً تخلي سيرفر التطبيق يشتغل في الخلفية بشكل دائم، وتعمل إعادة تشغيل تلقائي (Auto-restart) لو السيرفر وقع أو السيرفر عمل إعادة تشغيل (Reboot).
+
+- postgrsql 
+- nginx 
+----------------------------------------------------------------------------------------------------------------------------------------------
+nginx 
+ - Reverse Proxy 
+ - Load Balancer
+ - Static File Server
+ - SSL/TLS Termination 
+ - Caching
+ - Virtual Hosting
+----------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+

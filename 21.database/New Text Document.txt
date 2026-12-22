@@ -1,0 +1,194 @@
+labs : https://drive.google.com/drive/folders/1pt_I5AoF85jDwd9j8MZwrO-sNp_JP1n1
+lectures : https://drive.google.com/drive/folders/0BzuHA8rhmOw5eWp5emRwai13b0E?resourcekey=0-BMyvsLb0ZpcgyTNojjzlKw
+---------------------------------------------------------------------------------------------------------------------------------
+https://www.youtube.com/playlist?list=PL1DUmTEdeA6Lg6CXlnxEDhwpmWB0QaDh5
+https://www.youtube.com/playlist?list=PL1DUmTEdeA6J6oDLTveTt4Z7E5qEfFluE
+
+docker pull mcr.microsoft.com/mssql/server:2019-latest
+
+docker run -e "ACCEPT_EULA=Y" `
+  -e "MSSQL_SA_PASSWORD=YourStrongPassword123!" `
+  -p 1433:1433 `
+  --name sql2019 `
+  -d mcr.microsoft.com/mssql/server:2019-latest
+ 
+docker ps
+
+docker exec -it sql2019 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "YourStrongPassword123" -C
+
+
+┌──────────────────────────┐
+│ SSMS (GUI)                         │
+│                                    │
+│ Databases                          │
+│ ├─ MyDatabase                     │
+│ │  ├─ Tables                      │
+│ │  └─ Views                       │
+│                                    │
+│ New Query                          │
+└────────────┬─────────────┘
+             │
+             │ localhost:1433
+             ↓
+┌──────────────────────────┐
+│ Docker                                   │
+│                                          │
+│  sql2019 container                       │
+│  SQL Server 2019                         │
+└──────────────────────────┘
+
+
+Server type:    Database Engine
+Server name:    localhost,1433
+Authentication: SQL Server Authentication
+Login:          sa
+Password:       YourStrongPassword123!
+
+
+SSMS ← GUI
+  │
+  │ localhost:1433
+  ↓
+Docker
+  │
+  ↓
+SQL Server 2019
+
+
+
+Server name: localhost,1433
+
+Authentication: SQL Server Authentication
+
+Login: sa
+
+Password: YourStrongPassword123!
+
+Connect to database: <default> 
+
+Network protocol: TCP/IP
+
+
+------------------------------------------------------------------
+Server:       localhost,1433
+Authentication: SQL Server Authentication
+User:         sa
+Password:     YourStrongPassword123!
+
+
+----------------------------------------------------------------
+Windows
+  │
+  └── Docker
+       │
+       └── sql2019
+            │
+            └── /var/opt/mssql/data/
+                 ├── SD.mdf
+                 └── SD_log.ldf
+docker exec -it sql2019 ls -lh /var/opt/mssql/data/
+docker rm sql2019
+
+---------------------------------------------------------------------------------------
+
+┌───────────────────────────────────────────┐
+│          Your application / user                          │
+└─────────────────┬─────────────────────────┘
+                  │ SQL
+                  ▼
+┌───────────────────────────────────────────┐
+│       Client / UI                                         │
+│       SSMS / application / API                            │
+└─────────────────┬─────────────────────────┘
+                  │
+                  ▼
+┌───────────────────────────────────────────┐
+│       DATABASE ENGINE                                     │
+│                                                           │
+│  ┌─────────────┐  ┌───────────────────┐     │
+│  │ SQL Parser       │→│ Query Optimizer          │     │
+│  └─────────────┘  └─────────┬─────────┘     │
+│                              ▼                           │
+│                       Query Execution                     │
+│                              │                            │
+│                ┌─────────────┴─────────┐         │
+│                │ Storage Engine                 │        │
+│                └─────────────┬─────────┘         │
+└──────────────────────────────┼────────────┘
+                               │
+                               ▼
+┌───────────────────────────────────────────┐
+│              Disk / Storage                               │
+│                                                           │
+│   Data files        Transaction logs                      │
+│   .mdf / .ndf       .ldf                                  │
+│                                                           │
+└───────────────────────────────────────────┘
+1. SSMS sends the SQL to the database engine
+2. SQL parser analyzes your command
+3. Query optimizer decides how to execute it
+4. Execution engine executes the plan
+5. Storage engine works with memory and disk
+
+SQL → HDD → find row → return row
+                 ┌───────────┐
+                 │    RAM        │
+                 │   Buffer      │
+                 │   Cache       │
+                 └─────┬─────┘
+                       │
+                       ▼
+                    Storage
+                       │
+                       ▼
+                     Disk
+
+Database
+│
+├── .mdf    → primary data file
+├── .ndf    → additional data files
+└── .ldf    → transaction log
+
+
+UI/client → database engine → parser/optimizer/execution → storage subsystem → files/storage
+
+
+
+RDBMS Architecture
+
+
+                User / Application
+                       │
+                       ▼
+                SQL Client / API
+                 (SSMS, app, etc.)
+                       │
+                       ▼
+              ┌──────────────────┐
+              │   RDBMS Engine          │
+              │                         │
+              │  SQL Parser             │
+              │  Query Optimizer        │
+              │  Executor               │
+              │  Storage Manager        │
+              │  Buffer Manager         │
+              └────────┬─────────┘
+                          │
+                          ▼
+                  Data Storage
+                 ┌─────────────┐
+                 │ Data Files       │
+                 │ Indexes          │
+                 │ Log / WAL        │
+                 └─────────────┘
+                       │
+                       ▼
+                  Disk / SSD
+
+
+docker cp "D:\WORKSPACE-UTZ\Ziad-Python\STUDY\21.database\Day2\CompanyDB2012\Company_SD.bak" sql2019:/var/opt/mssql/backup/
+
+**--***---**----*****----***---****----*****----****---****----****
+* joins زود عليك ميزة انك تقدر تتعامل مع كذا table فى نفس الوقت كانهم one table 
+* عدد شروط ال JOIN اقل من عدد الTABLES ب 1
+* لو مثلا 3 جداول نربط الجدول الاول بالتانى والجدول التانى بالثالث

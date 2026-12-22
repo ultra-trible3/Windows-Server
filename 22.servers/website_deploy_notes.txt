@@ -1,0 +1,14 @@
+mywebsite.com
+       │
+       ├── Website
+       │
+       ├── api.mywebsite.com
+       │       └── Backend
+       │
+       ├── video.mywebsite.com
+       │       └── Videos
+       │
+       └── Email
+               ├── info@mywebsite.com
+               ├── admin@mywebsite.com
+               └── support@mywebsite.com

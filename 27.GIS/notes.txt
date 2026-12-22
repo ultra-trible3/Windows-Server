@@ -1,0 +1,146 @@
+- Spatial Analysis GIS 
+- python for GIS 
+- Api javascript 
+----------------------------------------
+- GIS ( Geographical Information system ) : system that creates , manages , analyze data to get patterns and relationships to support the decision making 
+ - John snow  (1 layer map)
+ - Ian McHarg (concept of layers on map)
+ - Roger Tomlinson (father of GIS Convert that from paper to IS)
+ - Jack an Laura Dangermond (Esri companys)
+
+- components of a GIS 
+ * Hardware   (computers and servers)
+ * Software   (GIS Software ArcGIS,QGIS,SuperMap)
+ * Data 
+ * People 
+ * Methods
+
+GIS Capabilities 
+Spatial Analytics التحليل المكاني 
+  -  Field Operation 
+ - Mapping and Visualization 
+ - Real-time GIS 
+ - 3D GIS 
+ - Imagery and remote sensing 
+ - Data collection & management (SHP , GeoDatabase)
+
+LIDAR
+
+data (container)
+- spatial data : البيانات المكانية 
+   * vector model
+     + points (x,y)
+     + line 
+     + polygons
+  * raster model (image) ---> resolution 
+  * point cloud 
+   pixel ⬇️  resolution ☝️ (remote sensing)
+مفيش قواعد ثابنة اية ال scale اللى انت شغال علية 
+- attribute data : البيانات الوصفية
+
+
+
+Storage unit .gdb
+
+how to get the data
+ - ArcGIS Online (people create that)
+ - living atlas  (organizations creates that)
+ - OSM (open street map)
+ - over pass turbo 
+
+file format 
+ - gdb 
+ - share file shp
+ - kml 
+ - JSON , GEOJSON = ( JSON + Location)
+ - csv 
+---------------------------------------------------------------------------------------------------------------
+1- Web GIS  sharing not local there is a web GIS online software on the cloud 
+GIS Web application 
+
+web gis app ---> basmaps -----> operational layers ------> tools 
+
+web app builder
+
+2- Location Intelligence  
+3 - GeoAI
+   * classify 
+   * cluster 
+   * predict
+ 
+- Map Layers 
+- base map 
+- Feature class 
+- Layer (represent the feature class)
+- Map Scale 
+- Attribute table 
+
+
+data 
+ - definition query : filter the something appears on it 
+ - selection 
+
+** query بترجع نقطة 
+
+** definition query **: جملة بتظهر على الخريطة حاجة معينة من الاير وتخفى الباقى 
+
+Layer Properties 
+ - Visibility 
+ - Symbology 
+ - Selection 
+ - Definition Query 
+
+
+select by attribute : in the same layer 
+
+select by location : in multiple layers 
+
+
+feature class : physical data that stored in the geo database , container that have the physical data  
+ * that have one  ( geometer point , line , geometry ) 
+ * when i put that on the map that become a layer 
+
+for each layer on the map have that's scale 
+
+
+
+Coordinate System 
+- spatial refrence 
+- Datum (WGS84)
+- spatial refrence lines 
+  * Equator 
+  * Prime meridian 
+  * Parallels 
+  * Meridians  
+define (x,y) locations 
+- X : measuers east or west from (0,0)
+- Y : measuers North or south from (0,0)
+
+UTM Projection 
+
+pixel space to CRS
+
+
+
+
+
+
+
+
+
+
+***********************************************************
+GIS128
+A@a123456789$$
+5755372797
+gifokoy256@jcaton.com
+201055500120
+https://indiede23e90ddc1.maps.arcgis.com/home/user.html
+***********************************************************
+- https://www.openstreetmap.org/#map=13/30.16101/31.36408
+- https://www.world-machine.com/features.php#feature-simulation
+- https://www.esri.com/arcgis-blog/products/js-api-arcgis/3d-gis/explore-mars-with-gis
+- https://indiede23e90ddc1.maps.arcgis.com/home/index.html
+- Heute ist frei, die Leute sollen die Ställe reinigen – und ich will keinen Ärger.
+
+

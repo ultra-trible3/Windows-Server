@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدورة التدريبية التفاعلية الشاملة للـ Virtualization والـ Containers و Kubernetes</title>
+<style>
+  :root {
+    --bg-primary: #071121;
+    --bg-secondary: #0c1b33;
+    --bg-card: #102444;
+    --bg-card-hover: #152e56;
+    --bg-code: #060e1b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: rgba(148, 163, 184, 0.18);
+    --virt-blue: #38bdf8;
+    --virt-blue-dark: #0284c7;
+    --virt-blue-soft: rgba(56, 189, 248, 0.14);
+    --cont-green: #22c55e;
+    --cont-green-dark: #16a34a;
+    --cont-green-soft: rgba(34, 197, 94, 0.14);
+    --k8s-purple: #a855f7;
+    --k8s-purple-dark: #7e22ce;
+    --k8s-purple-soft: rgba(168, 85, 247, 0.14);
+    --warn-orange: #f97316;
+    --warn-orange-soft: rgba(249, 115, 22, 0.15);
+    --success-teal: #14b8a6;
+    --danger-red: #ef4444;
+    --shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.35);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --sidebar-width: 310px;
+    --transition: all 0.25s ease;
+  }
+
+  [data-theme="light"] {
+    --bg-primary: #f1f5f9;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f8fafc;
+    --bg-code: #0f172a;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --border-color: rgba(15, 23, 42, 0.12);
+    --virt-blue: #0284c7;
+    --virt-blue-dark: #0369a1;
+    --virt-blue-soft: rgba(2, 132, 199, 0.1);
+    --cont-green: #15803d;
+    --cont-green-dark: #166534;
+    --cont-green-soft: rgba(21, 128, 61, 0.1);
+    --k8s-purple: #7e22ce;
+    --k8s-purple-dark: #6b21a8;
+    --k8s-purple-soft: rgba(126, 34, 206, 0.1);
+    --warn-orange: #ea580c;
+    --warn-orange-soft: rgba(234, 88, 12, 0.1);
+    --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.85;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+  }
+
+  .ltr-term {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: Consolas, "Courier New", monospace;
+  }
+
+  /* Top Header */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .menu-toggle-btn {
+    display: none;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  .brand-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--virt-blue), var(--k8s-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fff;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .brand-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    min-width: 220px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    outline: none;
+    transition: var(--transition);
+  }
+
+  .search-box input:focus {
+    border-color: var(--virt-blue);
+    box-shadow: 0 0 0 3px var(--virt-blue-soft);
+  }
+
+  .theme-btn {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .theme-btn:hover {
+    border-color: var(--virt-blue);
+    transform: translateY(-1px);
+  }
+
+  /* Layout Shell */
+  .app-shell {
+    display: flex;
+    min-height: calc(100vh - 68px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border-color);
+    padding: 18px 14px 40px;
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+    z-index: 90;
+  }
+
+  .progress-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--virt-blue), var(--cont-green), var(--k8s-purple));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .nav-group-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    margin: 14px 8px 6px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: var(--transition);
+    border: 1px solid transparent;
+  }
+
+  .nav-link:hover {
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
+
+  .nav-link.active {
+    background: var(--virt-blue-soft);
+    color: var(--virt-blue);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
+  .nav-link.done-link::after {
+    content: "✓";
+    font-size: 0.78rem;
+    background: var(--cont-green);
+    color: #fff;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Main Content */
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 34px 80px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .search-results-banner {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--virt-blue);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  .search-results-banner.visible {
+    display: block;
+  }
+
+  .search-result-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .search-result-item:last-child {
+    border-bottom: none;
+  }
+
+  /* Hero Section */
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(126, 34, 206, 0.22));
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 34px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .pill-blue { background: var(--virt-blue-soft); color: var(--virt-blue); border: 1px solid rgba(56,189,248,0.35); }
+  .pill-green { background: var(--cont-green-soft); color: var(--cont-green); border: 1px solid rgba(34,197,94,0.35); }
+  .pill-purple { background: var(--k8s-purple-soft); color: var(--k8s-purple); border: 1px solid rgba(168,85,247,0.35); }
+  .pill-orange { background: var(--warn-orange-soft); color: var(--warn-orange); border: 1px solid rgba(249,115,22,0.35); }
+
+  .hero-banner h1 {
+    font-size: 2rem;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+
+  .hero-banner p {
+    color: var(--text-secondary);
+    font-size: 1.02rem;
+    max-width: 920px;
+  }
+
+  /* Chapter Sections */
+  .chapter-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-lg);
+    scroll-margin-top: 86px;
+    transition: var(--transition);
+  }
+
+  .chapter-section.theme-virt { border-top: 4px solid var(--virt-blue); }
+  .chapter-section.theme-cont { border-top: 4px solid var(--cont-green); }
+  .chapter-section.theme-k8s { border-top: 4px solid var(--k8s-purple); }
+
+  .chapter-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .chapter-kicker {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--virt-blue);
+    margin-bottom: 4px;
+  }
+
+  .theme-cont .chapter-kicker { color: var(--cont-green); }
+  .theme-k8s .chapter-kicker { color: var(--k8s-purple); }
+
+  .chapter-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .complete-chapter-btn {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 9px 15px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .complete-chapter-btn.completed {
+    background: var(--cont-green);
+    color: #fff;
+    border-color: var(--cont-green);
+  }
+
+  .topic-block {
+    margin-bottom: 22px;
+  }
+
+  .topic-block h3 {
+    font-size: 1.15rem;
+    color: var(--virt-blue);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theme-cont .topic-block h3 { color: var(--cont-green); }
+  .theme-k8s .topic-block h3 { color: var(--k8s-purple); }
+
+  .topic-block p {
+    margin-bottom: 12px;
+    color: var(--text-secondary);
+  }
+
+  .styled-list {
+    margin: 10px 0 16px 0;
+    padding-right: 22px;
+    color: var(--text-secondary);
+  }
+
+  .styled-list li {
+    margin-bottom: 8px;
+  }
+
+  .styled-list strong {
+    color: var(--text-primary);
+  }
+
+  /* Callout Boxes */
+  .callout {
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin: 16px 0;
+    border-right: 4px solid var(--virt-blue);
+    background: var(--virt-blue-soft);
+  }
+
+  .callout.warn {
+    border-right-color: var(--warn-orange);
+    background: var(--warn-orange-soft);
+  }
+
+  .callout.green {
+    border-right-color: var(--cont-green);
+    background: var(--cont-green-soft);
+  }
+
+  .callout.purple {
+    border-right-color: var(--k8s-purple);
+    background: var(--k8s-purple-soft);
+  }
+
+  .callout-title {
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+    display: block;
+  }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 18px 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-weight: 800;
+  }
+
+  td {
+    color: var(--text-secondary);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Code Blocks */
+  pre {
+    background: var(--bg-code);
+    color: #e2e8f0;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    margin: 14px 0 18px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    direction: ltr;
+    text-align: left;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: rgba(148, 163, 184, 0.16);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.88em;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  pre code {
+    background: transparent;
+    padding: 0;
+  }
+
+  /* Interactive Architecture Diagrams */
+  .diagram-studio {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin: 22px 0;
+  }
+
+  .diagram-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .diagram-heading {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--text-primary);
+  }
+
+  .diagram-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .diag-btn {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .diag-btn:hover, .diag-btn.active {
+    background: var(--virt-blue);
+    color: #06101f;
+    border-color: var(--virt-blue);
+  }
+
+  .svg-container {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--bg-code);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .svg-container svg {
+    width: 100%;
+    min-width: 660px;
+    height: auto;
+    display: block;
+  }
+
+  .diag-node {
+    cursor: pointer;
+    transition: opacity 0.25s ease, filter 0.25s ease;
+  }
+
+  .diag-node:hover rect, .diag-node.selected rect {
+    stroke-width: 3;
+    filter: brightness(1.15);
+  }
+
+  .diag-inspector {
+    margin-top: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+
+  .diag-inspector-title {
+    font-weight: 800;
+    color: var(--virt-blue);
+    margin-bottom: 6px;
+    font-size: 0.98rem;
+  }
+
+  .diag-inspector-desc {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+  }
+
+  /* Timeline */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .timeline-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    position: relative;
+  }
+
+  .timeline-era {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--virt-blue-soft);
+    color: var(--virt-blue);
+    margin-bottom: 8px;
+  }
+
+  .timeline-card h4 {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+
+  .timeline-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  /* Interactive Comparison Tool */
+  .compare-selectors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .compare-selectors label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+  }
+
+  .compare-selectors select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.92rem;
+  }
+
+  /* Quiz / Knowledge Checks */
+  .quiz-score-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-question-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-q-meta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--virt-blue);
+    margin-bottom: 6px;
+  }
+
+  .quiz-q-text {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .quiz-options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .quiz-option-btn {
+    text-align: right;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .quiz-option-btn:hover:not(:disabled) {
+    border-color: var(--virt-blue);
+    background: var(--bg-card-hover);
+  }
+
+  .quiz-option-btn.correct {
+    background: rgba(34, 197, 94, 0.22);
+    border-color: var(--cont-green);
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .quiz-option-btn.wrong {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--danger-red);
+    color: var(--text-primary);
+  }
+
+  .quiz-explanation {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    border-right: 3px solid var(--virt-blue);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .quiz-explanation.show {
+    display: block;
+  }
+
+  /* Glossary */
+  .glossary-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .glossary-filter-row input {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.92rem;
+  }
+
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .glossary-item {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+
+  .glossary-term-en {
+    font-weight: 800;
+    color: var(--virt-blue);
+    font-size: 0.98rem;
+    direction: ltr;
+    text-align: left;
+    margin-bottom: 4px;
+  }
+
+  .glossary-term-ar {
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-bottom: 6px;
+  }
+
+  .glossary-desc {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .menu-toggle-btn {
+      display: inline-flex;
+    }
+
+    .sidebar {
+      position: fixed;
+      right: 0;
+      top: 68px;
+      transform: translateX(100%);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .main-content {
+      padding: 20px 16px 70px;
+    }
+
+    .hero-banner h1 {
+      font-size: 1.55rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="brand-area">
+    <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="القائمة">☰</button>
+    <div class="brand-badge">V/C/K</div>
+    <div>
+      <div class="brand-title">أكاديمية البنية التحتية السحابية والافتراضية</div>
+      <div class="brand-subtitle">دورة تدريبية متكاملة: Virtualization • Hypervisors • Docker • Kubernetes</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <div class="search-box">
+      <input type="search" id="globalSearchInput" placeholder="ابحث في كل الفصول والمصطلحات..." />
+    </div>
+    <button class="theme-btn" id="themeToggleBtn" type="button">☀️ الوضع الفاتح</button>
+  </div>
+</header>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-header">
+        <span>نسبة إتمام الدورة</span>
+        <span id="progressPercentText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBarFill"></div>
+      </div>
+    </div>
+
+    <div class="nav-group-title">الافتراضية والـ Hypervisors</div>
+    <a class="nav-link" data-ch="ch1" href="#ch1">1. قبل Virtualization: البنية الفيزيائية</a>
+    <a class="nav-link" data-ch="ch2" href="#ch2">2. ليه ظهرت Virtualization؟</a>
+    <a class="nav-link" data-ch="ch3" href="#ch3">3. أساسيات Virtualization</a>
+    <a class="nav-link" data-ch="ch4" href="#ch4">4. أنواع Hypervisor: Type 1 vs Type 2</a>
+    <a class="nav-link" data-ch="ch5" href="#ch5">5. معمارية Microsoft Hyper-V</a>
+    <a class="nav-link" data-ch="ch6" href="#ch6">6. VMware Workstation vs ESXi</a>
+    <a class="nav-link" data-ch="ch7" href="#ch7">7. الشبكات الافتراضية Virtual Networking</a>
+    <a class="nav-link" data-ch="ch8" href="#ch8">8. التخزين الافتراضي Virtual Storage</a>
+    <a class="nav-link" data-ch="ch9" href="#ch9">9. مفاهيم متقدمة في Virtualization</a>
+
+    <div class="nav-group-title">الـ Containers و Docker و Kubernetes</div>
+    <a class="nav-link" data-ch="ch10" href="#ch10">10. ليه ظهرت Containers؟</a>
+    <a class="nav-link" data-ch="ch11" href="#ch11">11. أساسيات Containerization</a>
+    <a class="nav-link" data-ch="ch12" href="#ch12">12. مقدمة شاملة في Docker</a>
+    <a class="nav-link" data-ch="ch13" href="#ch13">13. مقارنة عميقة: VMs vs Containers</a>
+    <a class="nav-link" data-ch="ch14" href="#ch14">14. تشغيل Containers جوه VMs</a>
+    <a class="nav-link" data-ch="ch15" href="#ch15">15. تنسيق الحاويات Container Orchestration</a>
+    <a class="nav-link" data-ch="ch16" href="#ch16">16. معمارية Kubernetes</a>
+
+    <div class="nav-group-title">الخط الزمني والأدوات التفاعلية</div>
+    <a class="nav-link" data-ch="timeline-sec" href="#timeline-sec">الخط الزمني التاريخي</a>
+    <a class="nav-link" data-ch="compare-sec" href="#compare-sec">أداة المقارنة التفاعلية</a>
+    <a class="nav-link" data-ch="quiz-sec" href="#quiz-sec">اختبارات قياس الفهم (25+ سؤال)</a>
+    <a class="nav-link" data-ch="glossary-sec" href="#glossary-sec">قاموس المصطلحات التقنية</a>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <div class="search-results-banner" id="searchResultsBanner">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="searchResultsTitle">نتائج البحث</strong>
+        <button class="diag-btn" id="clearSearchBtn" type="button">إغلاق البحث</button>
+      </div>
+      <div id="searchResultsList"></div>
+    </div>
+
+    <section class="hero-banner">
+      <div class="hero-pills">
+        <span class="pill pill-blue">Virtualization & Hypervisors</span>
+        <span class="pill pill-green">Containers & Docker</span>
+        <span class="pill pill-purple">Kubernetes Orchestration</span>
+        <span class="pill pill-orange">10 مخططات تفاعلية + 25 سؤالاً</span>
+      </div>
+      <h1>الدورة التدريبية التفاعلية الكاملة لبناء وتصميم البنية التحتية الحديثة</h1>
+      <p>
+        مرحباً بك في مرجع تدريبي متكامل من الصفر وحتى مستوى <span class="ltr-term">Enterprise Infrastructure & Cloud Native</span>.
+        هنفهم سوا إزاي كانت مراكز البيانات بتشتغل زمان، وليه ظهرت <span class="ltr-term">Virtualization</span>، وإزاي بتشتغل
+        <span class="ltr-term">Hypervisors</span> زي <span class="ltr-term">Hyper-V</span> و<span class="ltr-term">VMware ESXi</span> و<span class="ltr-term">KVM</span>،
+        وبعدين ننتقل لـ <span class="ltr-term">Containers</span> و<span class="ltr-term">Docker</span> و<span class="ltr-term">Kubernetes</span>
+        بأسلوب عملي واضح ومخططات تفاعلية تقدر تضغط على مكوناتها وتتابع مسار البيانات فيها.
+      </p>
+    </section>
+
+    <!-- CHAPTER 1 -->
+    <section class="chapter-section theme-virt" id="ch1" data-chapter-title="الفصل 1: قبل Virtualization – البنية التحتية الفيزيائية التقليدية">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الأول • <span class="ltr-term">CHAPTER 1</span></div>
+          <h2 class="chapter-title">قبل Virtualization – البنية التحتية الفيزيائية التقليدية</h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch1" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. إيه هو <span class="ltr-term">Physical Server</span> وإيه مكوناته؟</h3>
+        <p>
+          الـ <span class="ltr-term">Physical Server</span> (السيرفر الفيزيائي أو الخادم المادي) هو جهاز كمبيوتر قوي جداً ومخصص للعمل المستمر على مدار الساعة (<span class="ltr-term">24/7</span>) داخل غرف السيرفرات أو مراكز البيانات (<span class="ltr-term">Data Centers</span>) لخدمة مستخدمين أو تطبيقات متعددة عبر الشبكة.
+        </p>
+        <p>
+          علشان نفهم أي سيرفر فيزيائي، لازم نعرف مكونات الهاردوير (<span class="ltr-term">Server Hardware</span>) الأساسية بتاعته:
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">CPU</span> (وحدة المعالجة المركزية) و<span class="ltr-term">CPU Cores</span> (الأنوية):</strong> الـ <span class="ltr-term">CPU</span> هو العقل المدبر اللي بينفذ التعليمات البرمجية. والـ <span class="ltr-term">CPU Cores</span> هي أنوية المعالجة الفعلية جوه المعالج الواحد؛ مثلاً معالج فيه 16 <span class="ltr-term">Core</span> يقدر ينفذ مهام متوازية أكتر بكتير من معالج فيه 4 <span class="ltr-term">Cores</span> فقط.</li>
+          <li><strong><span class="ltr-term">RAM</span> (الذاكرة العشوائية):</strong> مكان التخزين المؤقت السريع اللي بيحمل فيه نظام التشغيل والتطبيقات والبيانات النشطة وقت التشغيل. لو الـ <span class="ltr-term">RAM</span> خلصت، الأداء بيقع بشدة لأن النظام بيضطر يلجأ لـ <span class="ltr-term">Swap / Page File</span> على القرص الصلب الأبطأ.</li>
+          <li><strong><span class="ltr-term">Storage</span> (وحدات التخزين):</strong> الأقراص اللي بتحفظ البيانات بشكل دائم حتى بعد فصل الكهرباء، زي <span class="ltr-term">SSD</span> أو <span class="ltr-term">NVMe</span> أو <span class="ltr-term">HDD</span> غالباً في مصفوفات <span class="ltr-term">RAID</span> لزيادة السرعة أو تحمل أعطال الأقراص.</li>
+          <li><strong><span class="ltr-term">NIC</span> (<span class="ltr-term">Network Interface Card</span> - كارت الشبكة):</strong> القطعة المسؤولة عن ربط السيرفر بالشبكة المحلية (<span class="ltr-term">LAN</span>) أو الإنترنت وإرسال واستقبال حزم البيانات (<span class="ltr-term">Packets</span>).</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. إيه هو <span class="ltr-term">Operating System</span> وإيه هو <span class="ltr-term">Application</span> وإزاي كانوا بيتنصبوا؟</h3>
+        <p>
+          الـ <span class="ltr-term">Operating System</span> (نظام التشغيل مثل <span class="ltr-term">Windows Server</span> أو <span class="ltr-term">Linux</span>) هو الوسيط اللي بيدير موارد الهاردوير (<span class="ltr-term">CPU</span>، <span class="ltr-term">RAM</span>، <span class="ltr-term">Storage</span>، <span class="ltr-term">NIC</span>) ويوفر واجهة آمنة ومنظمة لتشغيل البرامج. أما الـ <span class="ltr-term">Application</span> (التطبيق) فهو البرنامج اللي بيقدم خدمة فعلية للشغل، زي موقع ويب أو قاعدة بيانات أو نظام بريد إلكتروني.
+        </p>
+        <p>
+          في البنية التقليدية القديمة، كنا بننصب نظام التشغيل مباشرة على الهاردوير الفيزيائي، وبعدين ننصب التطبيق فوقه. وغالباً كانت الشركات بتخصص سيرفر فيزيائي مستقل لكل خدمة (<span class="ltr-term">One App / One Workload per Physical Server</span>) لأسباب عملية وأمنية: تجنب تعارض المكتبات أو إعدادات النظام، وتسهيل عزل الأعطال، وتحديد مسؤوليات فرق التشغيل.
+        </p>
+      </div>
+
+      <div class="topic-block">
+        <h3>3. سيناريو واقعي في شركة متوسطة قبل <span class="ltr-term">Virtualization</span></h3>
+        <p>
+          تخيل شركة عندها 4 خدمات أساسية، فاشترت 4 سيرفرات فيزيائية منفصلة:
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Email Server</span>:</strong> سيرفر خاص بالبريد الإلكتروني الداخلي والخارجي.</li>
+          <li><strong><span class="ltr-term">Database Server</span>:</strong> سيرفر خاص بقاعدة بيانات العملاء والطلبات.</li>
+          <li><strong><span class="ltr-term">Web Server</span>:</strong> سيرفر لاستضافة موقع الشركة وبوابة العملاء.</li>
+          <li><strong><span class="ltr-term">File Server</span>:</strong> سيرفر لمشاركة ملفات الأقسام والموظفين.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>4. المشاكل الكبرى للبنية الفيزيائية التقليدية ومثال رقمي واضح</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Resource Underutilization</span> (سوء استغلال الموارد):</strong> أغلب السيرفرات بتشتغل بمتوسط استهلاك 10% إلى 25% فقط، وباقي القدرة نايمة ومش مستغلة.</li>
+          <li><strong><span class="ltr-term">Hardware Costs</span> (تكلفة الهاردوير):</strong> شراء سيرفرات كتير وقطع غيار وضمانات بيكلف ميزانية ضخمة (<span class="ltr-term">CapEx</span>).</li>
+          <li><strong><span class="ltr-term">Power Consumption</span> و<span class="ltr-term">Cooling</span> (استهلاك الكهرباء والتبريد):</strong> كل سيرفر شغال بيسحب كهرباء وبيطلع حرارة محتاجة أجهزة تكييف وتبريد مستمرة.</li>
+          <li><strong><span class="ltr-term">Physical Space</span> (المساحة الفيزيائية):</strong> حجز <span class="ltr-term">Racks</span> ومساحات أكبر في غرفة السيرفرات.</li>
+          <li><strong><span class="ltr-term">Hardware Failure</span> و<span class="ltr-term">Disaster Recovery</span>:</strong> لو <span class="ltr-term">Motherboard</span> أو <span class="ltr-term">Power Supply</span> ضرب في سيرفر، الخدمة بتقع لحد الإصلاح أو الاستعادة، والتعافي من الكوارث بيكون بطيء ومكلف.</li>
+          <li><strong><span class="ltr-term">Scalability</span> و<span class="ltr-term">Maintenance</span>:</strong> إضافة سيرفر جديد محتاجة شراء وتوريد وتركيب ياخد أسابيع، والصيانة الدورية بتفرض فترات توقف (<span class="ltr-term">Downtime</span>).</li>
+        </ul>
+
+        <div class="callout warn">
+          <span class="callout-title">مثال رقمي: هدر الموارد وعدم الكفاءة الاقتصادية</span>
+          افترض سيرفر فيزيائي فيه <strong>16 <span class="ltr-term">CPU cores</span></strong> و<strong>64 GB <span class="ltr-term">RAM</span></strong>، لكن التطبيق اللي عليه بيستخدم فعلياً <strong>2 <span class="ltr-term">CPU cores</span></strong> و<strong>8 GB <span class="ltr-term">RAM</span></strong> فقط!
+          ده معناه إن فيه <strong>14 <span class="ltr-term">CPU core</span></strong> (87.5% من المعالج) و<strong>56 GB <span class="ltr-term">RAM</span></strong> (87.5% من الذاكرة) معطلين ومش بيخدموا أي تطبيق تاني. اقتصادياً، الشركة دفعت تمن سيرفر كامل عالي القدرة علشان تشغل حمل صغير جداً، وبتفضل تدفع كهرباء وتبريد وصيانة لـ 100% من الهاردوير مقابل استفادة فعلية حوالي 12.5%!
+        </div>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch1_phys">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 1: البنية التحتية الفيزيائية التقليدية (اضغط على أي مكون لمعرفة دوره)</div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">عرض البنية الكاملة</button>
+            <button class="diag-btn" data-flow="data" type="button">تتبع مسار طلب مستخدم</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+              </marker>
+            </defs>
+            <!-- Server 1: Web -->
+            <g class="diag-node" data-info="Web Server Hardware: سيرفر مستقل بـ 16 Core و 64GB RAM يشغل تطبيق الويب فقط." transform="translate(25,20)">
+              <rect width="175" height="280" rx="10" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="87" y="26" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Physical Server #1</text>
+              <rect x="16" y="40" width="143" height="44" rx="6" fill="#0c1b33" stroke="#64748b"/>
+              <text x="87" y="60" fill="#f1f5f9" font-size="11" text-anchor="middle">Web Application</text>
+              <text x="87" y="75" fill="#94a3b8" font-size="10" text-anchor="middle">(Uses ~2 Cores / 8GB)</text>
+              <rect x="16" y="96" width="143" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+              <text x="87" y="120" fill="#e2e8f0" font-size="11" text-anchor="middle">Guest/Host OS (Linux/Win)</text>
+              <rect x="16" y="150" width="143" height="112" rx="6" fill="#060e1b" stroke="#38bdf8"/>
+              <text x="87" y="172" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Dedicated Hardware</text>
+              <text x="87" y="192" fill="#cbd5e1" font-size="10" text-anchor="middle">CPU: 16 Cores (Idle ~87%)</text>
+              <text x="87" y="210" fill="#cbd5e1" font-size="10" text-anchor="middle">RAM: 64 GB (Idle ~87%)</text>
+              <text x="87" y="228" fill="#cbd5e1" font-size="10" text-anchor="middle">Storage + RAID + NIC</text>
+              <text x="87" y="248" fill="#f97316" font-size="10" text-anchor="middle">Power + Cooling + Rack</text>
+            </g>
+            <!-- Server 2: DB -->
+            <g class="diag-node" data-info="Database Server Hardware: سيرفر فيزيائي منفصل لقاعدة البيانات، غالباً غير مستغل بالكامل." transform="translate(222,20)">
+              <rect width="175" height="280" rx="10" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="87" y="26" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Physical Server #2</text>
+              <rect x="16" y="40" width="143" height="44" rx="6" fill="#0c1b33" stroke="#64748b"/>
+              <text x="87" y="60" fill="#f1f5f9" font-size="11" text-anchor="middle">Database Server</text>
+              <text x="87" y="75" fill="#94a3b8" font-size="10" text-anchor="middle">(Dedicated DB Engine)</text>
+              <rect x="16" y="96" width="143" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+              <text x="87" y="120" fill="#e2e8f0" font-size="11" text-anchor="middle">Operating System</text>
+              <rect x="16" y="150" width="143" height="112" rx="6" fill="#060e1b" stroke="#38bdf8"/>
+              <text x="87" y="172" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Dedicated Hardware</text>
+              <text x="87" y="192" fill="#cbd5e1" font-size="10" text-anchor="middle">CPU Cores + RAM</text>
+              <text x="87" y="210" fill="#cbd5e1" font-size="10" text-anchor="middle">Local Disks / RAID</text>
+              <text x="87" y="228" fill="#cbd5e1" font-size="10" text-anchor="middle">Dedicated NIC</text>
+              <text x="87" y="248" fill="#f97316" font-size="10" text-anchor="middle">No Live Migration</text>
+            </g>
+            <!-- Server 3: Email -->
+            <g class="diag-node" data-info="Email Server Hardware: سيرفر مستقل للبريد الإلكتروني يستهلك جزءاً بسيطاً من سعته في الأوقات العادية." transform="translate(419,20)">
+              <rect width="175" height="280" rx="10" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="87" y="26" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Physical Server #3</text>
+              <rect x="16" y="40" width="143" height="44" rx="6" fill="#0c1b33" stroke="#64748b"/>
+              <text x="87" y="60" fill="#f1f5f9" font-size="11" text-anchor="middle">Email Server</text>
+              <text x="87" y="75" fill="#94a3b8" font-size="10" text-anchor="middle">(Mail Service)</text>
+              <rect x="16" y="96" width="143" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+              <text x="87" y="120" fill="#e2e8f0" font-size="11" text-anchor="middle">Operating System</text>
+              <rect x="16" y="150" width="143" height="112" rx="6" fill="#060e1b" stroke="#38bdf8"/>
+              <text x="87" y="172" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Dedicated Hardware</text>
+              <text x="87" y="192" fill="#cbd5e1" font-size="10" text-anchor="middle">CPU Cores + RAM</text>
+              <text x="87" y="210" fill="#cbd5e1" font-size="10" text-anchor="middle">Mailbox Storage</text>
+              <text x="87" y="228" fill="#cbd5e1" font-size="10" text-anchor="middle">Dedicated NIC</text>
+              <text x="87" y="248" fill="#f97316" font-size="10" text-anchor="middle">High CapEx per App</text>
+            </g>
+            <!-- Server 4: File -->
+            <g class="diag-node" data-info="File Server Hardware: سيرفر مخصص لمشاركة الملفات، معرض لتوقف الخدمة عند عطل الهاردوير." transform="translate(616,20)">
+              <rect width="175" height="280" rx="10" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="87" y="26" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Physical Server #4</text>
+              <rect x="16" y="40" width="143" height="44" rx="6" fill="#0c1b33" stroke="#64748b"/>
+              <text x="87" y="60" fill="#f1f5f9" font-size="11" text-anchor="middle">File Server</text>
+              <text x="87" y="75" fill="#94a3b8" font-size="10" text-anchor="middle">(Shared Folders)</text>
+              <rect x="16" y="96" width="143" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+              <text x="87" y="120" fill="#e2e8f0" font-size="11" text-anchor="middle">Operating System</text>
+              <rect x="16" y="150" width="143" height="112" rx="6" fill="#060e1b" stroke="#38bdf8"/>
+              <text x="87" y="172" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Dedicated Hardware</text>
+              <text x="87" y="192" fill="#cbd5e1" font-size="10" text-anchor="middle">CPU Cores + RAM</text>
+              <text x="87" y="210" fill="#cbd5e1" font-size="10" text-anchor="middle">File Storage Array</text>
+              <text x="87" y="228" fill="#cbd5e1" font-size="10" text-anchor="middle">Dedicated NIC</text>
+              <text x="87" y="248" fill="#f97316" font-size="10" text-anchor="middle">Slow Provisioning</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي سيرفر في المخطط لعرض شرحه وتأثيره على البنية الفيزيائية.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2 -->
+    <section class="chapter-section theme-virt" id="ch2" data-chapter-title="الفصل 2: ليه ظهرت Virtualization؟">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الثاني • <span class="ltr-term">CHAPTER 2</span></div>
+          <h2 class="chapter-title">ليه ظهرت <span class="ltr-term">Virtualization</span>؟</h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch2" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. الأسباب التاريخية والتقنية لظهور <span class="ltr-term">Virtualization</span></h3>
+        <p>
+          مفهوم <span class="ltr-term">Virtualization</span> (الافتراضية) بدأ جذوره تاريخياً في أجهزة <span class="ltr-term">Mainframe</span> في الستينات والسبعينات علشان يسمح لمستخدمين كتير بمشاركة حاسوب مركزي ضخم، ومع تطور معالجات <span class="ltr-term">x86</span> وتزايد أحمال العمل في الشركات، انتقل بقوة لـ <span class="ltr-term">x86 Servers</span> لحل أزمة الهدر الكبير في الموارد وتضخم التكاليف.
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Hardware Abstraction</span> (تجريد الهاردوير):</strong> فصل التطبيق ونظام التشغيل عن التفاصيل الفيزيائية الدقيقة للهاردوير الحقيقي بحيث يظهر لكل آلة افتراضية هاردوير افتراضي موحد (<span class="ltr-term">Virtual Hardware</span>).</li>
+          <li><strong><span class="ltr-term">Resource Consolidation</span> و<span class="ltr-term">Server Consolidation</span> (دمج الموارد والسيرفرات):</strong> تجميع أحمال عمل متعددة كانت موزعة على عدة سيرفرات فيزيائية داخل عدد أقل من السيرفرات القوية.</li>
+          <li><strong><span class="ltr-term">Workload Isolation</span> (عزل أحمال العمل):</strong> كل <span class="ltr-term">Virtual Machine</span> (آلة افتراضية) بتشتغل في بيئة معزولة، فلو تطبيق جوه <span class="ltr-term">VM</span> وقع أو نظام التشغيل علق، ده مش بيكسر بقية الـ <span class="ltr-term">VMs</span> على نفس السيرفر.</li>
+          <li><strong><span class="ltr-term">Better Hardware Utilization</span> (رفع كفاءة استخدام الهاردوير):</strong> بدل ما السيرفر يشتغل بـ 12% أو 15%، نقدر نرفع الاستغلال لمستويات مدروسة وآمنة تخدم عدة أنظمة تشغيل مختلفة على نفس المكنة الفيزيائية في نفس الوقت.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. سيناريو واقعي: قبل وبعد <span class="ltr-term">Virtualization</span></h3>
+        <p>
+          <strong>قبل <span class="ltr-term">Virtualization</span>:</strong> الشركة عندها 4 سيرفرات فيزيائية منفصلة (<span class="ltr-term">Web</span>، <span class="ltr-term">Database</span>، <span class="ltr-term">Email</span>، <span class="ltr-term">File</span>) وكل واحد مستغل جزء بسيط من موارده.
+        </p>
+        <p>
+          <strong>بعد <span class="ltr-term">Virtualization</span>:</strong> الشركة بتجيب سيرفرين فيزيائيين قويين مثلاً (أو سيرفر واحد للمختبر/المكتب وسيرفرين للإنتاج)، وتنصب عليهم طبقة <span class="ltr-term">Hypervisor</span>، وتنشئ 4 آلات افتراضية (<span class="ltr-term">VMs</span>): واحدة لـ <span class="ltr-term">Web</span>، وواحدة لـ <span class="ltr-term">Database</span>، وواحدة لـ <span class="ltr-term">Email</span>، وواحدة لـ <span class="ltr-term">File</span>—ويمكن تشغيل أنظمة <span class="ltr-term">Linux</span> و<span class="ltr-term">Windows Server</span> جنباً إلى جنب على نفس الهاردوير الفيزيائي.
+        </p>
+        <div class="callout green">
+          <span class="callout-title">ماذا تغير بالضبط في المعمارية؟</span>
+          أصبح الهاردوير الفيزيائي طبقة مشتركة تُدار عبر <span class="ltr-term">Hypervisor</span>، وأصبحت كل خدمة عبارة عن <span class="ltr-term">Virtual Machine</span> مستقلة بملفات قرص افتراضي خاصة بيها، مما جعل نقلها أو أخذ <span class="ltr-term">Snapshot</span> أو نسخها الاحتياطي أسرع وأمرن بكتير من السيرفر الفيزيائي.
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3 -->
+    <section class="chapter-section theme-virt" id="ch3" data-chapter-title="الفصل 3: أساسيات Virtualization">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الثالث • <span class="ltr-term">CHAPTER 3</span></div>
+          <h2 class="chapter-title">أساسيات <span class="ltr-term">Virtualization</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch3" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. المفاهيم الأساسية في عالم <span class="ltr-term">Virtualization</span></h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Virtualization</span>:</strong> إنشاء نسخة افتراضية من مورد تقني (معالج، ذاكرة، قرص تخزين، كارت شبكة، أو جهاز كامل) عبر برمجيات متخصصة.</li>
+          <li><strong><span class="ltr-term">Hypervisor</span> (المراقب الافتراضي / <span class="ltr-term">VMM</span>):</strong> البرمجية الأساسية اللي بتفصل الموارد الفيزيائية وتوزعها وتدير تشغيل الـ <span class="ltr-term">Virtual Machines</span>.</li>
+          <li><strong><span class="ltr-term">Virtual Machine</span> (<span class="ltr-term">VM</span>):</strong> جهاز كمبيوتر افتراضي متكامل ليه مكونات افتراضية (<span class="ltr-term">vCPU</span>، <span class="ltr-term">vRAM</span>، <span class="ltr-term">Virtual Disk</span>، <span class="ltr-term">vNIC</span>) وبيشغل نظام تشغيل كامل خاص بيه.</li>
+          <li><strong><span class="ltr-term">Host Machine</span> و<span class="ltr-term">Host Operating System</span>:</strong> المكنة الفيزيائية الحقيقية، ونظام التشغيل المضيف (لو موجود في معمارية <span class="ltr-term">Type 2</span> أو <span class="ltr-term">Root/Parent</span>).</li>
+          <li><strong><span class="ltr-term">Guest Operating System</span>:</strong> نظام التشغيل اللي شغال جوه الـ <span class="ltr-term">Virtual Machine</span> نفسها (ممكن يكون <span class="ltr-term">Ubuntu</span> أو <span class="ltr-term">Windows Server</span> مثلاً).</li>
+          <li><strong>الموارد الافتراضية (<span class="ltr-term">Virtual Hardware</span>):</strong>
+            <span class="ltr-term">vCPU</span> (معالجات افتراضية يجدولها الـ <span class="ltr-term">Hypervisor</span> على أنوية المعالج الحقيقية)،
+            <span class="ltr-term">vRAM</span> (ذاكرة مخصصة للـ <span class="ltr-term">VM</span> ويترجم عناوينها الـ <span class="ltr-term">Hypervisor</span> والهاردوير)،
+            <span class="ltr-term">Virtual Disk</span> (ملف أو وحدة تخزين تظهر للـ <span class="ltr-term">Guest OS</span> كقرص صلب)،
+            و<span class="ltr-term">vNIC</span> (كارت شبكة افتراضي متصل بـ <span class="ltr-term">Virtual Switch</span>).
+          </li>
+          <li><strong><span class="ltr-term">VM Isolation</span>:</strong> عزل كل <span class="ltr-term">VM</span> في مساحة ذاكرة ومسار تنفيذ مستقل بحيث لا تؤثر <span class="ltr-term">VM</span> على أخرى بشكل عشوائي.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. إزاي بتشتغل الجوانب الداخلية الأربعة نظرياً؟</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">CPU Scheduling</span>:</strong> الـ <span class="ltr-term">Hypervisor</span> بيوزع وقت الأنوية الفيزيائية (<span class="ltr-term">Physical Cores</span>) على الـ <span class="ltr-term">vCPUs</span> بتاعة الـ <span class="ltr-term">VMs</span> المختلفة باستخدام تقنيات تسريع عتادية زي <span class="ltr-term">Intel VT-x</span> أو <span class="ltr-term">AMD-V</span>.</li>
+          <li><strong><span class="ltr-term">Memory Allocation</span>:</strong> كل <span class="ltr-term">VM</span> بتشوف ذاكرة متصلة من وجهة نظرها، بينما الـ <span class="ltr-term">Hypervisor</span> والهاردوير (عبر تقنيات ترجمة العناوين مثل <span class="ltr-term">SLAT / EPT / NPT</span>) بيحولوا عناوين ذاكرة الـ <span class="ltr-term">Guest</span> لعناوين فيزيائية حقيقية في الـ <span class="ltr-term">RAM</span>.</li>
+          <li><strong><span class="ltr-term">Virtual Storage</span>:</strong> أوامر القراءة والكتابة الصادرة من <span class="ltr-term">Guest OS</span> بتروح لـ <span class="ltr-term">Virtual Disk</span> (اللي هو في الأصل ملف أو <span class="ltr-term">LUN</span> على التخزين الفيزيائي).</li>
+          <li><strong><span class="ltr-term">Virtual Networking</span>:</strong> حزم الشبكة بتخرج من <span class="ltr-term">vNIC</span> جوه الـ <span class="ltr-term">VM</span> إلى <span class="ltr-term">Virtual Switch</span> ثم تطلع عبر كارت الشبكة الفيزيائي <span class="ltr-term">pNIC</span>.</li>
+        </ul>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch3_internals">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 2: المكونات الداخلية لآلة افتراضية (<span class="ltr-term">VM</span>) وربطها بالهاردوير</div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">كل الموارد</button>
+            <button class="diag-btn" data-flow="cpu_mem" type="button">CPU & Memory</button>
+            <button class="diag-btn" data-flow="io_net" type="button">Storage & Network</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 290" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="Guest OS & Apps: نظام التشغيل والتطبيقات داخل الـ VM والذين يرون هاردوير افتراضي وكأنه حقيقي." transform="translate(40,18)">
+              <rect width="740" height="62" rx="8" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="370" y="25" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Guest Operating System + Applications (Inside VM)</text>
+              <text x="370" y="46" fill="#cbd5e1" font-size="11" text-anchor="middle">Sees vCPU • vRAM • Virtual Disk • vNIC</text>
+            </g>
+            <g class="diag-node" data-info="Hypervisor / VMM: يجدول vCPU على Physical CPU ويدير ترجمة الذاكرة وعزل الـ VMs." transform="translate(40,104)">
+              <rect width="740" height="66" rx="8" fill="#0c1b33" stroke="#a855f7" stroke-width="2"/>
+              <text x="370" y="28" fill="#c084fc" font-size="13" font-weight="bold" text-anchor="middle">Hypervisor (CPU Scheduler + Memory Mapping + Isolation)</text>
+              <text x="370" y="50" fill="#cbd5e1" font-size="11" text-anchor="middle">Hardware-Assisted Virtualization (VT-x / AMD-V / SLAT)</text>
+            </g>
+            <g class="diag-node" data-info="Physical CPU & RAM: المعالجات الحقيقية والذاكرة العشوائية التي يشاركها الـ Hypervisor بين الـ VMs." transform="translate(40,196)">
+              <rect width="350" height="72" rx="8" fill="#060e1b" stroke="#22c55e" stroke-width="2"/>
+              <text x="175" y="28" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Physical CPU Cores & Physical RAM</text>
+              <text x="175" y="50" fill="#94a3b8" font-size="11" text-anchor="middle">Compute & Memory Pool</text>
+            </g>
+            <g class="diag-node" data-info="Physical Storage & NIC: أقراص التخزين وكروت الشبكة الفيزيائية لنقل البيانات والاتصال بالشبكة." transform="translate(430,196)">
+              <rect width="350" height="72" rx="8" fill="#060e1b" stroke="#f97316" stroke-width="2"/>
+              <text x="175" y="28" fill="#fb923c" font-size="12" font-weight="bold" text-anchor="middle">Physical Storage & Physical NICs</text>
+              <text x="175" y="50" fill="#94a3b8" font-size="11" text-anchor="middle">Persistent Disks & Network Wire</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي طبقة في المخطط لمعرفة دورها في تشغيل الآلة الافتراضية.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4 -->
+    <section class="chapter-section theme-virt" id="ch4" data-chapter-title="الفصل 4: أنواع Hypervisor – Type 1 vs Type 2">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الرابع • <span class="ltr-term">CHAPTER 4</span></div>
+          <h2 class="chapter-title">أنواع <span class="ltr-term">Hypervisor</span> – <span class="ltr-term">Type 1</span> vs <span class="ltr-term">Type 2</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch4" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. <span class="ltr-term">Type 1 – Bare Metal Hypervisor</span></h3>
+        <p>
+          الـ <span class="ltr-term">Type 1 Hypervisor</span> بيشتغل مباشرة على الهاردوير الفيزيائي (<span class="ltr-term">Bare Metal</span>) بدون نظام تشغيل مضيف تقليدي يسبقه كطبقة تطبيق عادية. ده بيقلل الـ <span class="ltr-term">Overhead</span>، وبيرفع الأداء والأمان والاعتمادية، وده السبب إنه المعيار الأساسي في مراكز البيانات والسحابة (<span class="ltr-term">Enterprise & Cloud</span>).
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">VMware ESXi</span>:</strong> مراقب افتراضي <span class="ltr-term">Type 1</span> مدمج ومصمم خصيصاً للعمل على السيرفرات وإدارة الـ <span class="ltr-term">VMs</span> بكفاءة عالية.</li>
+          <li><strong><span class="ltr-term">Microsoft Hyper-V</span>:</strong> مراقب افتراضي <span class="ltr-term">Type 1</span> من مايكروسوفت يعتمد على طبقة <span class="ltr-term">Hypervisor</span> بتتحكم في المعالج والذاكرة والمقاطعات، وبيعمل عبر <span class="ltr-term">Parent Partition</span> و<span class="ltr-term">Child Partitions</span>.</li>
+          <li><strong><span class="ltr-term">KVM</span> (<span class="ltr-term">Kernel-based Virtual Machine</span>):</strong> بيحول نواة <span class="ltr-term">Linux</span> إلى <span class="ltr-term">Type 1 Hypervisor</span> عبر وحدات النواة (<span class="ltr-term">kvm.ko</span> ومعالجات <span class="ltr-term">kvm-intel.ko</span> / <span class="ltr-term">kvm-amd.ko</span>) بالاعتماد على دعم الهاردوير (<span class="ltr-term">Intel VT-x / AMD-V</span>)، وبيتكامل مع <span class="ltr-term">QEMU</span> لمحاكاة الأجهزة و<span class="ltr-term">libvirt</span> للإدارة.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. <span class="ltr-term">Type 2 – Hosted Hypervisor</span></h3>
+        <p>
+          الـ <span class="ltr-term">Type 2 Hypervisor</span> بيتنصب كبرنامج أو تطبيق فوق نظام تشغيل مضيف قائم (<span class="ltr-term">Host OS</span>) مثل <span class="ltr-term">Windows</span> أو <span class="ltr-term">macOS</span> أو <span class="ltr-term">Linux</span>. لما الـ <span class="ltr-term">VM</span> بتطلب مورد، الطلب بيمر عبر الـ <span class="ltr-term">Hypervisor</span> ثم عبر <span class="ltr-term">Host OS</span> والـ <span class="ltr-term">Drivers</span> بتاعته وصولاً للهاردوير.
+        </p>
+        <p>
+          مميزاته سهولة التثبيت والاستخدام على أجهزة المطورين واللابتوبات، وعيوبه إن فيه طبقة إضافية (<span class="ltr-term">Host OS</span>) بتستهلك موارد وممكن تتأثر ببرامج أو تحديثات جهاز المستخدم، عشان كده مناسب للـ <span class="ltr-term">Development, Testing, and Personal Labs</span> أكتر من أحمال الإنتاج الضخمة. من أشهر أمثلته: <span class="ltr-term">VMware Workstation</span>، <span class="ltr-term">Oracle VirtualBox</span>، و<span class="ltr-term">VMware Fusion</span>.
+        </p>
+
+        <div class="callout warn">
+          <span class="callout-title">ملاحظة تقنية دقيقة جداً (موضع شائع للأسئلة والأخطاء)</span>
+          <strong>أولاً:</strong> <span class="ltr-term">Hyper-V</span> يُصنف كـ <span class="ltr-term">Type 1 Hypervisor</span>، وحتى لما يتفعل على أنظمة <span class="ltr-term">Windows</span> المكتبية (زي <span class="ltr-term">Windows 10/11 Pro</span>) بيعتمد على معمارية <span class="ltr-term">Parent Partition</span> و<span class="ltr-term">Child Partitions</span> اللي بتديرها طبقة الـ <span class="ltr-term">Hypervisor</span>.<br/>
+          <strong>ثانياً:</strong> <span class="ltr-term">VMware Workstation</span> يُصنف تقليدياً كـ <span class="ltr-term">Type 2 Hypervisor</span> لأنه يعمل كتطبيق على <span class="ltr-term">Host OS</span>، حتى لو في بعض الحالات على <span class="ltr-term">Windows</span> لما يكون <span class="ltr-term">Hyper-V</span> مفعّل بيستفيد من <span class="ltr-term">Windows Hypervisor Platform</span>.
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th><span class="ltr-term">Type 1 (Bare Metal)</span></th>
+              <th><span class="ltr-term">Type 2 (Hosted)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>موقعه من الهاردوير</strong></td>
+              <td>مباشرة فوق الهاردوير الفيزيائي بدون <span class="ltr-term">Host OS</span> وسيط تقليدي.</td>
+              <td>كتطبيق يعمل فوق <span class="ltr-term">Host OS</span> موجود مسبقاً.</td>
+            </tr>
+            <tr>
+              <td><strong>الأداء والـ <span class="ltr-term">Overhead</span></strong></td>
+              <td>أعلى أداء وأقل <span class="ltr-term">Overhead</span> مناسب للإنتاج.</td>
+              <td>أداء أقل نسبياً بسبب مرور الطلبات عبر <span class="ltr-term">Host OS</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>الاستخدام الأساسي</strong></td>
+              <td>مراكز البيانات، السحابة الخاصة والعامة، أنظمة الإنتاج.</td>
+              <td>أجهزة المطورين، التجارب، الاختبارات، المعامل الشخصية.</td>
+            </tr>
+            <tr>
+              <td><strong>أمثلة شهيرة</strong></td>
+              <td><span class="ltr-term">VMware ESXi</span>، <span class="ltr-term">Microsoft Hyper-V</span>، <span class="ltr-term">KVM</span>.</td>
+              <td><span class="ltr-term">VMware Workstation</span>، <span class="ltr-term">VirtualBox</span>، <span class="ltr-term">VMware Fusion</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch4_t1_t2">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 3: مقارنة معمارية جانبية — <span class="ltr-term">Type 1 Hypervisor</span> مقابل <span class="ltr-term">Type 2 Hypervisor</span></div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="both" type="button">عرض كلا المعماريتين</button>
+            <button class="diag-btn" data-flow="t1" type="button">تركيز على Type 1</button>
+            <button class="diag-btn" data-flow="t2" type="button">تركيز على Type 2</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 310" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left: Type 1 -->
+            <g class="diag-node" data-info="Type 1 Architecture: الـ Hypervisor يجلس مباشرة فوق الهاردوير ويدير الـ VMs مباشرة بكفاءة عالية." transform="translate(20,16)">
+              <rect width="380" height="278" rx="10" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="190" y="28" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Type 1: Bare-Metal Hypervisor</text>
+              <rect x="20" y="44" width="160" height="72" rx="6" fill="#0c1b33" stroke="#60a5fa"/>
+              <text x="100" y="72" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">VM 1 (Guest OS + App)</text>
+              <text x="100" y="92" fill="#94a3b8" font-size="10" text-anchor="middle">Virtual Hardware</text>
+              <rect x="200" y="44" width="160" height="72" rx="6" fill="#0c1b33" stroke="#60a5fa"/>
+              <text x="280" y="72" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">VM 2 (Guest OS + App)</text>
+              <text x="280" y="92" fill="#94a3b8" font-size="10" text-anchor="middle">Virtual Hardware</text>
+              <rect x="20" y="132" width="340" height="62" rx="6" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+              <text x="190" y="160" fill="#d8b4fe" font-size="12" font-weight="bold" text-anchor="middle">Type 1 Hypervisor (ESXi / Hyper-V / KVM)</text>
+              <text x="190" y="180" fill="#cbd5e1" font-size="10" text-anchor="middle">Direct Hardware Scheduling & Isolation</text>
+              <rect x="20" y="210" width="340" height="50" rx="6" fill="#060e1b" stroke="#22c55e"/>
+              <text x="190" y="240" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Physical Server Hardware (CPU, RAM, Disk, NIC)</text>
+            </g>
+            <!-- Right: Type 2 -->
+            <g class="diag-node" data-info="Type 2 Architecture: الـ Hypervisor يعمل كتطبيق فوق Host OS، مما يضيف طبقة قبل الوصول للهاردوير." transform="translate(420,16)">
+              <rect width="380" height="278" rx="10" fill="#102444" stroke="#f97316" stroke-width="2"/>
+              <text x="190" y="28" fill="#fb923c" font-size="13" font-weight="bold" text-anchor="middle">Type 2: Hosted Hypervisor</text>
+              <rect x="20" y="44" width="160" height="56" rx="6" fill="#0c1b33" stroke="#60a5fa"/>
+              <text x="100" y="76" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">VM 1 (Guest OS)</text>
+              <rect x="200" y="44" width="160" height="56" rx="6" fill="#0c1b33" stroke="#60a5fa"/>
+              <text x="280" y="76" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">VM 2 (Guest OS)</text>
+              <rect x="20" y="110" width="340" height="44" rx="6" fill="#31102f" stroke="#f97316"/>
+              <text x="190" y="137" fill="#fdba74" font-size="11" font-weight="bold" text-anchor="middle">Type 2 Hypervisor App (Workstation / VirtualBox)</text>
+              <rect x="20" y="162" width="340" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+              <text x="190" y="187" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Host Operating System + Drivers</text>
+              <rect x="20" y="210" width="340" height="50" rx="6" fill="#060e1b" stroke="#22c55e"/>
+              <text x="190" y="240" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Physical Hardware (PC / Workstation)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي جانب في المخطط لقراءة الفروق المعمارية بين Type 1 و Type 2.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5 -->
+    <section class="chapter-section theme-virt" id="ch5" data-chapter-title="الفصل 5: معمارية Microsoft Hyper-V">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الخامس • <span class="ltr-term">CHAPTER 5</span></div>
+          <h2 class="chapter-title">معمارية <span class="ltr-term">Microsoft Hyper-V</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch5" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. إيه هو <span class="ltr-term">Hyper-V</span> وإزاي بيشتغل داخلياً؟</h3>
+        <p>
+          <span class="ltr-term">Hyper-V</span> هو نظام الافتراضية <span class="ltr-term">Type 1</span> من مايكروسوفت. بيبدأ تشغيله بتحميل طبقة الـ <span class="ltr-term">Hypervisor</span> اللي بتتحكم في المعالجات والذاكرة والمقاطعات، وبتنشئ <span class="ltr-term">Root / Parent Partition</span> (القسم الأب/الجذري) اللي بيشغل نظام التشغيل الإداري وبيمتلك مكدس إدارة الافتراضية (<span class="ltr-term">Virtualization Stack</span>) والوصول للأجهزة الفيزيائية، وبعدها ينشئ <span class="ltr-term">Child Partitions</span> (الأقسام الفرعية) اللي بتستضيف الـ <span class="ltr-term">Guest Operating Systems</span> عبر واجهة <span class="ltr-term">hypercall</span>.
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">VMBus</span>:</strong> قناة اتصال عالية السرعة بين الـ <span class="ltr-term">Parent Partition</span> والـ <span class="ltr-term">Child Partitions</span> لنقل بيانات الأجهزة الافتراضية بكفاءة.</li>
+          <li><strong><span class="ltr-term">Virtual Machine Worker Process</span> (<span class="ltr-term">vmwp.exe</span>):</strong> عملية مستقلة بتنشئها خدمة إدارة الـ <span class="ltr-term">VMs</span> لكل <span class="ltr-term">VM</span> شغالة لإدارة حالتها وذاكرتها وأجهزتها.</li>
+          <li><strong><span class="ltr-term">VSP</span> و<span class="ltr-term">VSC</span>:</strong> <span class="ltr-term">Virtualization Service Providers</span> بتشتغل في الـ <span class="ltr-term">Parent Partition</span> وتقدم خدمات الأجهزة، و<span class="ltr-term">Virtualization Service Consumers</span> بتشتغل في الـ <span class="ltr-term">Child Partition</span> وتوجه طلباتها للـ <span class="ltr-term">VSPs</span> عبر <span class="ltr-term">VMBus</span> (وهو ما يُعرف بـ <span class="ltr-term">Enlightened I/O</span>).</li>
+          <li><strong><span class="ltr-term">Integration Services</span>:</strong> حزمة تعريفات وخدمات داخل الـ <span class="ltr-term">Guest OS</span> بتحسن الأداء وتدعم التكامل مع الـ <span class="ltr-term">Host</span> والـ <span class="ltr-term">VMBus</span>.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. خصائص وإمكانيات <span class="ltr-term">Hyper-V</span> المؤسسية</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Virtual Switch</span> و<span class="ltr-term">Virtual Hard Disk</span> (<span class="ltr-term">VHD</span> vs <span class="ltr-term">VHDX</span>):</strong> السويتش الافتراضي لربط الـ <span class="ltr-term">VMs</span>، وملفات الأقراص الافتراضية حيث يتفوق <span class="ltr-term">VHDX</span> على <span class="ltr-term">VHD</span> بسعة أكبر بكثير وحماية أفضل ضد تلف البيانات عند انقطاع الطاقة.</li>
+          <li><strong><span class="ltr-term">Generation 1</span> vs <span class="ltr-term">Generation 2 VMs</span>:</strong> <span class="ltr-term">Generation 1</span> بتحاكي هاردوير <span class="ltr-term">BIOS</span> وتوافقية أقدم، بينما <span class="ltr-term">Generation 2</span> بتعتمد على <span class="ltr-term">UEFI</span> وتدعم <span class="ltr-term">Secure Boot</span> والإقلاع من أقراص افتراضية أحدث بكفاءة أعلى.</li>
+          <li><strong><span class="ltr-term">Dynamic Memory</span> و<span class="ltr-term">Checkpoints</span>:</strong> <span class="ltr-term">Dynamic Memory</span> بتوزع الـ <span class="ltr-term">RAM</span> ديناميكياً حسب احتياج الـ <span class="ltr-term">VMs</span>، و<span class="ltr-term">Checkpoints</span> بتحفظ حالة <span class="ltr-term">VM</span> (سواء <span class="ltr-term">Standard</span> بحالة الذاكرة أو <span class="ltr-term">Production</span> متوافقة مع تطبيقات النسخ).</li>
+          <li><strong><span class="ltr-term">Live Migration</span>، <span class="ltr-term">Hyper-V Replica</span>، و<span class="ltr-term">Failover Clustering</span>:</strong> نقل <span class="ltr-term">VM</span> شغالة من <span class="ltr-term">Host</span> لتاني بدون توقف محسوس، وعمل نسخة متكررة لموقع آخر للتعافي من الكوارث (<span class="ltr-term">Replica</span>)، وتجميع عدة <span class="ltr-term">Nodes</span> لتشغيل الـ <span class="ltr-term">VMs</span> تلقائياً لو <span class="ltr-term">Node</span> وقع (<span class="ltr-term">Failover Clustering</span>).</li>
+        </ul>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch5_hyperv">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 4: معمارية <span class="ltr-term">Microsoft Hyper-V</span> التفاعلية</div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">عرض المعمارية الكاملة</button>
+            <button class="diag-btn" data-flow="vmbus" type="button">مسار VMBus (VSC → VSP)</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="Child Partition (Guest VM): تستضيف نظام تشغيل الضيف وتحتوي على VSCs و Integration Services وتتواصل عبر VMBus." transform="translate(30,18)">
+              <rect width="350" height="135" rx="10" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="175" y="26" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Child Partition (Guest VM)</text>
+              <rect x="18" y="40" width="314" height="36" rx="6" fill="#0c1b33" stroke="#64748b"/>
+              <text x="175" y="63" fill="#f1f5f9" font-size="11" text-anchor="middle">Guest OS + Applications + Integration Services</text>
+              <rect x="18" y="86" width="314" height="36" rx="6" fill="#172554" stroke="#38bdf8"/>
+              <text x="175" y="109" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">VSC (Virtualization Service Clients)</text>
+            </g>
+            <g class="diag-node" data-info="Parent / Root Partition: تدير الـ VMs عبر vmwp.exe و VMMS وتستضيف VSPs و Virtual Switch للوصول للهاردوير." transform="translate(440,18)">
+              <rect width="350" height="135" rx="10" fill="#102444" stroke="#22c55e" stroke-width="2"/>
+              <text x="175" y="26" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">Parent (Root) Partition</text>
+              <rect x="18" y="40" width="314" height="36" rx="6" fill="#0c1b33" stroke="#64748b"/>
+              <text x="175" y="63" fill="#f1f5f9" font-size="11" text-anchor="middle">Management Stack (VMMS + vmwp.exe) + Virtual Switch</text>
+              <rect x="18" y="86" width="314" height="36" rx="6" fill="#052e16" stroke="#22c55e"/>
+              <text x="175" y="109" fill="#86efac" font-size="11" font-weight="bold" text-anchor="middle">VSP (Virtualization Service Providers) + Hardware Drivers</text>
+            </g>
+            <g class="diag-node" data-info="VMBus: قناة الاتصال عالية السرعة التي تربط VSC في Child Partition مع VSP في Parent Partition." transform="translate(150,172)">
+              <rect width="520" height="44" rx="8" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+              <text x="260" y="27" fill="#e9d5ff" font-size="12" font-weight="bold" text-anchor="middle">VMBus (High-Speed Inter-Partition Communication Bus)</text>
+            </g>
+            <g class="diag-node" data-info="Hypervisor Layer & Hardware: طبقة Hypervisor تتحكم في CPU و Memory والمقاطعات فوق الهاردوير الفيزيائي." transform="translate(30,234)">
+              <rect width="760" height="74" rx="10" fill="#060e1b" stroke="#f97316" stroke-width="2"/>
+              <text x="380" y="28" fill="#fb923c" font-size="13" font-weight="bold" text-anchor="middle">Microsoft Hypervisor Layer (CPU, Memory & Interrupts)</text>
+              <text x="380" y="52" fill="#cbd5e1" font-size="11" text-anchor="middle">Physical Hardware (Processors, RAM, Storage Controllers, NICs)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي قسم أو مكون في معمارية Hyper-V لعرض دوره.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6 -->
+    <section class="chapter-section theme-virt" id="ch6" data-chapter-title="الفصل 6: VMware Workstation و VMware ESXi">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل السادس • <span class="ltr-term">CHAPTER 6</span></div>
+          <h2 class="chapter-title"><span class="ltr-term">VMware Workstation</span> و<span class="ltr-term">VMware ESXi</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch6" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. الفروق الجوهرية بين <span class="ltr-term">VMware Workstation</span> و<span class="ltr-term">VMware ESXi</span></h3>
+        <p>
+          رغم إن الاتنين من عائلة <span class="ltr-term">VMware</span> وبيشغلوا آلات افتراضية بنظام <span class="ltr-term">VMDK</span>، إلا إن كل واحد مصمم لبيئة مختلفة تماماً: <span class="ltr-term">VMware Workstation</span> أداة مكتبية للمطورين والمهندسين على أجهزة <span class="ltr-term">Windows/Linux</span>، بينما <span class="ltr-term">VMware ESXi</span> مراقب افتراضي <span class="ltr-term">Type 1</span> مخصص للسيرفرات ومراكز البيانات.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المحور</th>
+              <th><span class="ltr-term">VMware Workstation</span></th>
+              <th><span class="ltr-term">VMware ESXi</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>المعمارية</strong></td>
+              <td>يعمل كبرنامج فوق <span class="ltr-term">Host OS</span> (مكتبي/محلي).</td>
+              <td><span class="ltr-term">Type 1 Bare-Metal Hypervisor</span> مباشر على السيرفر.</td>
+            </tr>
+            <tr>
+              <td><strong>الاستخدام الأساسي</strong></td>
+              <td>تطوير البرمجيات، الاختبار المحلي، المعامل الفردية.</td>
+              <td>بيئات الإنتاج المؤسسية، السحابة الخاصة، <span class="ltr-term">Clusters</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>إدارة الـ <span class="ltr-term">VMs</span></strong></td>
+              <td>من واجهة <span class="ltr-term">Workstation</span> مباشرة على الجهاز.</td>
+              <td>عبر <span class="ltr-term">ESXi Host Client</span> أو مركزياً عبر <span class="ltr-term">VMware vCenter Server</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>الشبكات والتخزين</strong></td>
+              <td><span class="ltr-term">VMnet</span> (<span class="ltr-term">NAT, Bridged, Host-only</span>) وملفات <span class="ltr-term">VMDK</span> محلية.</td>
+              <td><span class="ltr-term">vSwitch / Distributed Switch</span>، <span class="ltr-term">VLANs</span>، <span class="ltr-term">SAN/NAS/iSCSI/VMFS</span> و<span class="ltr-term">VMDK</span>.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="ltr-term">Snapshots</span> و<span class="ltr-term">Cloning</span></strong></td>
+              <td>يدعم <span class="ltr-term">Snapshots</span> و<span class="ltr-term">Full/Linked Clones</span> بسهولة محلية.</td>
+              <td>يدعم <span class="ltr-term">Snapshots</span> و<span class="ltr-term">Cloning</span> و<span class="ltr-term">Templates</span> في بيئات السيرفرات.</td>
+            </tr>
+            <tr>
+              <td><strong>تخصيص الموارد والنشر</strong></td>
+              <td>محدود بموارد لابتوب أو كمبيوتر واحد.</td>
+              <td>تخصيص متقدم للموارد و<span class="ltr-term">vMotion / HA / DRS</span> مع <span class="ltr-term">vCenter</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. ما هو دور <span class="ltr-term">VMware vCenter Server</span> وعلاقته بمضيفي <span class="ltr-term">ESXi</span>؟</h3>
+        <p>
+          مضيف <span class="ltr-term">ESXi</span> الواحد يقدر يشغل <span class="ltr-term">VMs</span> لوحده، لكن لما يكون عندك عشرات أو مئات السيرفرات <span class="ltr-term">ESXi</span>، إدارتها فردياً بتكون صعبة. هنا بييجي <span class="ltr-term">VMware vCenter Server</span> كمنصة إدارة مركزية بتجمع مضيفي <span class="ltr-term">ESXi</span> في <span class="ltr-term">Clusters</span> وتتيح ميزات مؤسسية متقدمة زي <span class="ltr-term">vMotion</span> (نقل الـ <span class="ltr-term">VMs</span> وهي شغالة)، <span class="ltr-term">HA</span> (إعادة تشغيل الـ <span class="ltr-term">VMs</span> تلقائياً عند تعطل مضيف)، و<span class="ltr-term">DRS</span> (توزيع الأحمال تلقائياً).
+        </p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 7 -->
+    <section class="chapter-section theme-virt" id="ch7" data-chapter-title="الفصل 7: الشبكات الافتراضية Virtual Networking">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل السابع • <span class="ltr-term">CHAPTER 7</span></div>
+          <h2 class="chapter-title">الشبكات الافتراضية <span class="ltr-term">Virtual Networking</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch7" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. المفاهيم الأساسية وأنماط الاتصال الشبكي</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Physical Network Adapter</span> (<span class="ltr-term">pNIC</span>) و<span class="ltr-term">Virtual NIC</span> (<span class="ltr-term">vNIC</span>):</strong> كارت الشبكة الحقيقي في السيرفر مقابل كارت الشبكة الافتراضي المخصص لكل <span class="ltr-term">VM</span>.</li>
+          <li><strong><span class="ltr-term">Virtual Switch</span> (<span class="ltr-term">vSwitch</span>):</strong> سويتش برمجي يربط الـ <span class="ltr-term">vNICs</span> ببعضها وبالشبكة الخارجية حسب الإعدادات.</li>
+          <li><strong><span class="ltr-term">MAC Address</span> و<span class="ltr-term">VLAN</span>:</strong> لكل <span class="ltr-term">vNIC</span> عنوان <span class="ltr-term">MAC</span> (غالباً مُولّد بنطاقات محددة لمنع التعارض)، ويمكن عزل الشبكات منطقياً باستخدام <span class="ltr-term">VLANs</span> (<span class="ltr-term">Virtual LANs</span>).</li>
+          <li><strong><span class="ltr-term">NAT</span>:</strong> الـ <span class="ltr-term">VM</span> تخرج للإنترنت عبر عنوان الـ <span class="ltr-term">Host</span> بترجمة العناوين، بينما الوصول المباشر من الشبكة الخارجية للـ <span class="ltr-term">VM</span> يحتاج إعدادات إضافية.</li>
+          <li><strong><span class="ltr-term">Bridged Networking</span>:</strong> ربط الـ <span class="ltr-term">vNIC</span> مباشرة بالشبكة الفيزيائية بحيث تبدو الـ <span class="ltr-term">VM</span> كجهاز مستقل على نفس الشبكة المحلية.</li>
+          <li><strong><span class="ltr-term">Host-only Networking</span>:</strong> اتصال خاص بين الـ <span class="ltr-term">VMs</span> والـ <span class="ltr-term">Host</span> فقط بدون اتصال مباشر بالشبكة الخارجية أو الإنترنت.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. أنواع <span class="ltr-term">Virtual Switch</span> في <span class="ltr-term">Hyper-V</span> ومسار حركة البيانات</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">External Virtual Switch</span>:</strong> يرتبط بكارت شبكة فيزيائي (<span class="ltr-term">pNIC</span>) ليسمح للـ <span class="ltr-term">VMs</span> بالاتصال بالشبكة الخارجية والإنترنت والتواصل مع بعضها ومع الـ <span class="ltr-term">Host</span>.</li>
+          <li><strong><span class="ltr-term">Internal Virtual Switch</span>:</strong> يسمح بالاتصال بين الـ <span class="ltr-term">VMs</span> وبين نظام التشغيل المضيف (<span class="ltr-term">Management/Host OS</span>) فقط، بدون ارتباط مباشر بكارت شبكة خارجي.</li>
+          <li><strong><span class="ltr-term">Private Virtual Switch</span>:</strong> اتصال مغلق بين الـ <span class="ltr-term">VMs</span> الموجودة على نفس الـ <span class="ltr-term">Host</span> فقط، ولا يصل للـ <span class="ltr-term">Host OS</span> ولا للشبكة الخارجية.</li>
+        </ul>
+        <p>
+          <strong>مسار البيانات القياسي:</strong> <span class="ltr-term">VM → Virtual NIC → Virtual Switch → Physical NIC → Physical Network</span>.
+        </p>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch7_vnet">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 5: أنواع <span class="ltr-term">Hyper-V Virtual Switch</span> ومسار <span class="ltr-term">VM → vNIC → vSwitch → pNIC → Network</span></div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="external" type="button">External Switch</button>
+            <button class="diag-btn" data-flow="internal" type="button">Internal Switch</button>
+            <button class="diag-btn" data-flow="private" type="button">Private Switch</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="Virtual Machines & vNICs: الآلات الافتراضية ترسل حزم الشبكة عبر كروت الشبكة الافتراضية vNIC." transform="translate(30,20)">
+              <rect width="340" height="105" rx="8" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="170" y="26" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Virtual Machines (VM 1 & VM 2)</text>
+              <rect x="20" y="42" width="140" height="44" rx="6" fill="#0c1b33" stroke="#60a5fa"/>
+              <text x="90" y="68" fill="#f1f5f9" font-size="11" text-anchor="middle">VM 1 → vNIC 1</text>
+              <rect x="180" y="42" width="140" height="44" rx="6" fill="#0c1b33" stroke="#60a5fa"/>
+              <text x="250" y="68" fill="#f1f5f9" font-size="11" text-anchor="middle">VM 2 → vNIC 2</text>
+            </g>
+            <g class="diag-node" data-info="Host OS Interface: الاتصال مع نظام التشغيل المضيف متاح في External و Internal Switch، وغير متاح في Private Switch." transform="translate(450,20)">
+              <rect width="340" height="105" rx="8" fill="#102444" stroke="#a855f7" stroke-width="2"/>
+              <text x="170" y="28" fill="#d8b4fe" font-size="12" font-weight="bold" text-anchor="middle">Host / Management OS</text>
+              <text x="170" y="54" fill="#cbd5e1" font-size="11" text-anchor="middle">External: Yes | Internal: Yes | Private: No</text>
+              <text x="170" y="76" fill="#94a3b8" font-size="10" text-anchor="middle">Virtual Network Adapter on Host</text>
+            </g>
+            <g class="diag-node" data-info="Hyper-V Virtual Switch: يمرر الإطارات بين vNICs والـ Host والـ pNIC حسب نوع السويتش و VLAN ID." transform="translate(30,148)">
+              <rect width="760" height="54" rx="8" fill="#0c1b33" stroke="#22c55e" stroke-width="2"/>
+              <text x="380" y="32" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">Hyper-V Virtual Switch (External / Internal / Private + VLANs)</text>
+            </g>
+            <g class="diag-node" data-info="Physical NIC & Physical Network: يربط External Virtual Switch بالشبكة الفيزيائية الخارجية عند تفعيل وضع External." transform="translate(30,224)">
+              <rect width="760" height="54" rx="8" fill="#060e1b" stroke="#f97316" stroke-width="2"/>
+              <text x="380" y="32" fill="#fb923c" font-size="12" font-weight="bold" text-anchor="middle">Physical NIC (pNIC) → Physical Network / LAN / Internet (External Only)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي عنصر أو بدّل بين External و Internal و Private Switch.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 8 -->
+    <section class="chapter-section theme-virt" id="ch8" data-chapter-title="الفصل 8: التخزين الافتراضي Virtual Storage">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الثامن • <span class="ltr-term">CHAPTER 8</span></div>
+          <h2 class="chapter-title">التخزين الافتراضي <span class="ltr-term">Virtual Storage</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch8" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. الأقراص الافتراضية وأنواع التخصيص وبنيات التخزين</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Physical Disks</span> vs <span class="ltr-term">Virtual Disks</span> (<span class="ltr-term">VHD</span>، <span class="ltr-term">VHDX</span>، <span class="ltr-term">VMDK</span>):</strong> الأقراص الفيزيائية هي الهاردوير الفعلي، بينما الأقراص الافتراضية هي ملفات أو حاويات تخزين تمثل أقراصاً للـ <span class="ltr-term">VMs</span> (مثل <span class="ltr-term">VHD/VHDX</span> في <span class="ltr-term">Hyper-V</span> و<span class="ltr-term">VMDK</span> في <span class="ltr-term">VMware</span>).</li>
+          <li><strong><span class="ltr-term">Fixed-size Disks</span> / <span class="ltr-term">Thick Provisioning</span> vs <span class="ltr-term">Dynamically Expanding Disks</span> / <span class="ltr-term">Thin Provisioning</span>:</strong> التخصيص الثابت (<span class="ltr-term">Fixed / Thick</span>) يحجز المساحة بالكامل مسبقاً مما يعطي أداءً أكثر استقراراً وتجنباً للتمدد المفاجئ، بينما التخصيص الديناميكي/النحيف (<span class="ltr-term">Dynamically Expanding / Thin</span>) يبدأ صغيراً ويكبر حسب البيانات الفعلية لتوفير المساحة (مع ضرورة مراقبة المساحة حتى لا تمتلئ).</li>
+          <li><strong><span class="ltr-term">SAN</span>، <span class="ltr-term">NAS</span>، <span class="ltr-term">iSCSI</span>، و<span class="ltr-term">Storage Pools</span>:</strong> <span class="ltr-term">SAN</span> شبكة تخزين مخصصة على مستوى الكتل (<span class="ltr-term">Block-level</span>، وقد تعمل عبر <span class="ltr-term">iSCSI</span> أو <span class="ltr-term">Fibre Channel</span>)، و<span class="ltr-term">NAS</span> مشاركة ملفات عبر الشبكة (<span class="ltr-term">File-level</span>)، و<span class="ltr-term">Storage Pools</span> تجميع عدة أقراص في حوض تخزين واحد مرن.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. الفرق الجوهري بين <span class="ltr-term">VM Snapshot</span> و<span class="ltr-term">Backup</span></h3>
+        <p>
+          الـ <span class="ltr-term">Snapshot</span> (أو <span class="ltr-term">Checkpoint</span>) هو لقطة لحالة القرص الافتراضي (وأحياناً الذاكرة) في لحظة معينة لتسهيل التراجع السريع أثناء التحديث أو الاختبار، وهو <strong>ليس بديلاً عن <span class="ltr-term">Backup</span></strong> لأن بقاء <span class="ltr-term">Snapshots</span> لفترات طويلة قد يسبب تضخم ملفات الفروق وتراجع الأداء كما يظل مرتبطاً بنفس التخزين الأساسي. أما الـ <span class="ltr-term">Backup</span> (النسخ الاحتياطي الحقيقي) فينسخ البيانات إلى وسيط أو موقع مستقل وآمن لاستعادتها عند تلف البيانات أو فقدان السيرفر بالكامل.
+        </p>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch8_vstorage">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 6: بنية التخزين الافتراضي (<span class="ltr-term">Virtual Disks</span>، <span class="ltr-term">SAN/iSCSI/NAS</span>، و<span class="ltr-term">Backup</span>)</div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">عرض البنية الكاملة</button>
+            <button class="diag-btn" data-flow="dr" type="button">مسار الحماية والنسخ</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 270" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="VM Virtual Disks (VHDX / VMDK): تقرأ وتكتب كأقراص محلية داخل الـ VM مع دعم Fixed/Thick أو Dynamic/Thin." transform="translate(30,20)">
+              <rect width="350" height="86" rx="8" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="175" y="32" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">VM Virtual Disks (VHDX / VMDK)</text>
+              <text x="175" y="56" fill="#cbd5e1" font-size="11" text-anchor="middle">Fixed / Thick vs Dynamic / Thin Provisioning</text>
+            </g>
+            <g class="diag-node" data-info="Snapshots vs Backups: Snapshots للرجوع السريع مؤقتاً، بينما Backups تحفظ نسخة مستقلة وقابلة للاستعادة الكاملة." transform="translate(440,20)">
+              <rect width="350" height="86" rx="8" fill="#102444" stroke="#f97316" stroke-width="2"/>
+              <text x="175" y="32" fill="#fb923c" font-size="12" font-weight="bold" text-anchor="middle">Snapshots (Short-Term) & Backup Target</text>
+              <text x="175" y="56" fill="#cbd5e1" font-size="11" text-anchor="middle">Independent Backup Storage for Disaster Recovery</text>
+            </g>
+            <g class="diag-node" data-info="Shared Storage Fabric: توفر SAN (عبر iSCSI أو FC) و NAS و Storage Pools تخزيناً مشتركاً ومرناً للمضيفين." transform="translate(30,138)">
+              <rect width="760" height="104" rx="8" fill="#0c1b33" stroke="#22c55e" stroke-width="2"/>
+              <text x="380" y="34" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">Shared Storage Layer: SAN (iSCSI / FC) • NAS • Storage Pools</text>
+              <text x="380" y="62" fill="#cbd5e1" font-size="11" text-anchor="middle">Physical Disks & RAID / Storage Spaces</text>
+              <text x="380" y="84" fill="#94a3b8" font-size="10" text-anchor="middle">Supports Live Migration & Failover Clustering</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي طبقة تخزين في المخطط لمعرفة دورها.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 9 -->
+    <section class="chapter-section theme-virt" id="ch9" data-chapter-title="الفصل 9: مفاهيم متقدمة في Virtualization">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل التاسع • <span class="ltr-term">CHAPTER 9</span></div>
+          <h2 class="chapter-title">مفاهيم متقدمة في <span class="ltr-term">Virtualization</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch9" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. الاستمرارية، الحركة، والتعافي من الكوارث</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">High Availability</span> (<span class="ltr-term">HA</span>) و<span class="ltr-term">Failover Clustering</span>:</strong> تجميع عدة مضيفين في <span class="ltr-term">Cluster</span> بحيث لو مضيف وقع، يتم إعادة تشغيل الـ <span class="ltr-term">VMs</span> تلقائياً على مضيف سليم آخر.</li>
+          <li><strong><span class="ltr-term">Fault Tolerance</span> (<span class="ltr-term">FT</span>):</strong> تشغيل نسخة متزامنة لحظياً من الـ <span class="ltr-term">VM</span> بحيث تستمر في العمل بدون انقطاع أو إعادة إقلاع حتى لو تعطل المضيف الأساسي (بتكلفة موارد أعلى).</li>
+          <li><strong><span class="ltr-term">Live Migration</span> و<span class="ltr-term">Storage Migration</span>:</strong> نقل <span class="ltr-term">VM</span> شغالة من مضيف لآخر (<span class="ltr-term">Live Migration</span>) أو نقل أقراصها الافتراضية من مخزن لآخر (<span class="ltr-term">Storage Migration</span>) أثناء التشغيل للصيانة أو موازنة الأحمال.</li>
+          <li><strong><span class="ltr-term">VM Replication</span> و<span class="ltr-term">Disaster Recovery</span>:</strong> نسخ تغييرات الـ <span class="ltr-term">VMs</span> دورياً أو شبه لحظي لموقع ثانوي (<span class="ltr-term">DR Site</span>) للاستعداد لكوارث كبرى تؤثر على موقع كامل.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. إدارة الموارد والتجهيز السريع</h3>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Resource Scheduling</span> و<span class="ltr-term">Resource Pools</span>:</strong> جدولة الموارد وتجميعها في أحواض (<span class="ltr-term">Resource Pools</span>) لتقسيم القدرات بين الأقسام أو المشاريع.</li>
+          <li><strong><span class="ltr-term">CPU Overcommitment</span> و<span class="ltr-term">Memory Overcommitment</span>:</strong> تخصيص إجمالي <span class="ltr-term">vCPU</span> أو <span class="ltr-term">vRAM</span> للـ <span class="ltr-term">VMs</span> أكبر من السعة الفيزيائية الفعلية بناءً على إن مش كل الـ <span class="ltr-term">VMs</span> بتستهلك أقصى طاقتها في نفس اللحظة—وهنا تبرز أهمية المراقبة حتى لا يحدث <span class="ltr-term">CPU Ready</span> عالٍ أو ضغط ذاكرة.</li>
+          <li><strong><span class="ltr-term">Nested Virtualization</span>:</strong> تشغيل <span class="ltr-term">Hypervisor</span> و<span class="ltr-term">VMs</span> بداخل <span class="ltr-term">VM</span> أخرى، وهو مفيد جداً في المعامل التدريبية واختبار البيئات الافتراضية.</li>
+          <li><strong><span class="ltr-term">VM Templates</span> و<span class="ltr-term">VM Cloning</span>:</strong> عمل قالب قياسي (<span class="ltr-term">Template</span>) بنظام وأدوات جاهزة واستنساخ (<span class="ltr-term">Cloning</span>) <span class="ltr-term">VMs</span> جديدة منه في دقائق بدل التثبيت من الصفر.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 10 -->
+    <section class="chapter-section theme-cont" id="ch10" data-chapter-title="الفصل 10: ليه ظهرت Containers؟">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل العاشر • <span class="ltr-term">CHAPTER 10</span></div>
+          <h2 class="chapter-title">ليه ظهرت <span class="ltr-term">Containers</span>؟</h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch10" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. قصة <span class="ltr-term">"It works on my machine!"</span></h3>
+        <p>
+          تخيل مطور شغال على تطبيق ويب بـ <span class="ltr-term">Python</span> وإطار عمل <span class="ltr-term">Django</span>، والتطبيق بيعتمد على إصدارات محددة جداً من المكتبات وحزم النظام. على جهاز المطور (<span class="ltr-term">Development</span>)، التطبيق شغال زي الفل. لما يترفع على سيرفر الإنتاج (<span class="ltr-term">Production</span>)، يطلع خطأ بسبب اختلاف إصدار مكتبة أو حزمة نظام أو متغير بيئة—وهنا تتكرر الجملة الشهيرة: <em><span class="ltr-term">"It works on my machine!"</span></em>.
+        </p>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. ليه عمل <span class="ltr-term">VM</span> مستقلة لكل تطبيق مش دايماً الحل الأمثل؟</h3>
+        <p>
+          رغم إن الـ <span class="ltr-term">VMs</span> حلت مشاكل الهاردوير الفيزيائي، لكن إنشاء <span class="ltr-term">VM</span> كاملة لكل خدمة صغيرة أو <span class="ltr-term">Microservice</span> بيحمل تكلفة إضافية: كل <span class="ltr-term">VM</span> محتاجة <span class="ltr-term">Guest OS</span> كامل (<span class="ltr-term">Guest OS overhead</span>)، وبتستهلك <span class="ltr-term">RAM</span> و<span class="ltr-term">Storage</span> ووقت إقلاع (<span class="ltr-term">Startup time</span>) أطول مقارنة بالحاويات.
+        </p>
+        <p>
+          عشان كده ظهرت <span class="ltr-term">Containerization</span> لتغليف التطبيق مع كل تبعياته (<span class="ltr-term">Dependencies</span>) ومكتباته في حزمة واحدة متسقة (<span class="ltr-term">Environment consistency</span>) وقابلة للنقل بسهولة (<span class="ltr-term">Application portability</span>) مع مشاركة نواة نظام التشغيل المضيف بكفاءة عالية.
+        </p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 11 -->
+    <section class="chapter-section theme-cont" id="ch11" data-chapter-title="الفصل 11: أساسيات Containerization">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الحادي عشر • <span class="ltr-term">CHAPTER 11</span></div>
+          <h2 class="chapter-title">أساسيات <span class="ltr-term">Containerization</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch11" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. إزاي بتشتغل الـ <span class="ltr-term">Container</span> داخلياً؟</h3>
+        <p>
+          الـ <span class="ltr-term">Containerization</span> هي افتراضية على مستوى نظام التشغيل (<span class="ltr-term">OS-level virtualization</span>) وليست محاكاة كاملة للهاردوير (<span class="ltr-term">Hardware virtualization</span>). حاويات <span class="ltr-term">Linux</span> بتشترك في نواة <span class="ltr-term">Linux kernel</span> الخاصة بالـ <span class="ltr-term">Host</span>، وحاويات <span class="ltr-term">Windows</span> بتعتمد على قدرات نواة <span class="ltr-term">Windows</span> مع مراعاة توافق الإصدارات.
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Container</span> و<span class="ltr-term">Container Image</span>:</strong> الـ <span class="ltr-term">Image</span> قالب ثابت يضم التطبيق ومكتباته وتبعياته، والـ <span class="ltr-term">Container</span> نسخة قيد التشغيل من هذه الـ <span class="ltr-term">Image</span>.</li>
+          <li><strong><span class="ltr-term">Container Runtime</span> و<span class="ltr-term">Container Engine</span>:</strong> مكونات تشغيل وإدارة دورة حياة الحاويات (مثل <span class="ltr-term">containerd</span> و<span class="ltr-term">runc</span>).</li>
+          <li><strong><span class="ltr-term">Namespaces</span>:</strong> توفر العزل الرؤيوي للعمليات والبيئة؛ فمثلاً <span class="ltr-term">PID namespace</span> تعزل أرقام العمليات بحيث يظهر التطبيق الرئيسي كـ <span class="ltr-term">PID 1</span> داخل الحاوية بينما يظهر كعملية عادية على الـ <span class="ltr-term">Host</span>، و<span class="ltr-term">NET namespace</span> تعزل الشبكة، و<span class="ltr-term">MNT</span> تعزل نقاط التحميل، و<span class="ltr-term">UTS</span> تعزل <span class="ltr-term">Hostname</span>.</li>
+          <li><strong><span class="ltr-term">cgroups</span> (<span class="ltr-term">Control Groups</span>):</strong> تتحكم في حدود وحصص الموارد (مثل تحديد حد أقصى للـ <span class="ltr-term">RAM</span> أو <span class="ltr-term">CPU</span>) لمجموعة عمليات.</li>
+          <li><strong><span class="ltr-term">Union Filesystems</span> و<span class="ltr-term">Image Layers</span> و<span class="ltr-term">Container Registry</span>:</strong> الـ <span class="ltr-term">Image</span> تتكون من طبقات (<span class="ltr-term">Layers</span>) للقراءة فقط مدمجة عبر نظام ملفات موحد مثل <span class="ltr-term">OverlayFS</span>، وفوقها طبقة كتابة قابلة للتعديل للحاوية، وتُخزن الصور وتُشارك في <span class="ltr-term">Container Registry</span>.</li>
+        </ul>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch11_cont">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 7: معمارية <span class="ltr-term">Container</span> الداخلية (<span class="ltr-term">Namespaces</span>، <span class="ltr-term">cgroups</span>، <span class="ltr-term">OverlayFS</span>، و<span class="ltr-term">Shared Kernel</span>)</div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">عرض المعمارية الكاملة</button>
+            <button class="diag-btn" data-flow="iso" type="button">العزل والموارد</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 295" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="Container A: حاوية معزولة بـ Namespaces ومقيدة بـ cgroups ولها طبقة كتابة فوق Image Layers." transform="translate(30,18)">
+              <rect width="350" height="96" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
+              <text x="175" y="28" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Container A (App + Dependencies)</text>
+              <text x="175" y="54" fill="#cbd5e1" font-size="11" text-anchor="middle">Writable Layer + Read-Only Image Layers</text>
+              <text x="175" y="76" fill="#86efac" font-size="10" text-anchor="middle">Isolated via Namespaces (PID, NET, MNT, UTS)</text>
+            </g>
+            <g class="diag-node" data-info="Container B: حاوية أخرى مستقلة على نفس المضيف تشترك في نفس نواة نظام التشغيل." transform="translate(440,18)">
+              <rect width="350" height="96" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
+              <text x="175" y="28" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Container B (Service + Dependencies)</text>
+              <text x="175" y="54" fill="#cbd5e1" font-size="11" text-anchor="middle">Writable Layer + Read-Only Image Layers</text>
+              <text x="175" y="76" fill="#86efac" font-size="10" text-anchor="middle">Resource-Limited via cgroups (CPU & Memory)</text>
+            </g>
+            <g class="diag-node" data-info="Container Engine & Union Filesystem: تدير الحاويات وتدمج طبقات الصورة عبر OverlayFS وتفرض حدود cgroups." transform="translate(30,134)">
+              <rect width="760" height="54" rx="8" fill="#0c1b33" stroke="#38bdf8" stroke-width="2"/>
+              <text x="380" y="32" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">Container Engine / Runtime + cgroups + Namespaces + Union FS (OverlayFS)</text>
+            </g>
+            <g class="diag-node" data-info="Host OS & Shared Kernel: النواة المشتركة التي تخدم الحاويات مباشرة فوق الهاردوير بدون Guest OS إضافي." transform="translate(30,208)">
+              <rect width="760" height="66" rx="8" fill="#060e1b" stroke="#a855f7" stroke-width="2"/>
+              <text x="380" y="30" fill="#d8b4fe" font-size="12" font-weight="bold" text-anchor="middle">Host OS & Shared Kernel</text>
+              <text x="380" y="52" fill="#cbd5e1" font-size="11" text-anchor="middle">Physical Hardware (CPU, RAM, Storage, NIC)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي طبقة في معمارية الحاويات لمعرفة تفاصيلها.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 12 -->
+    <section class="chapter-section theme-cont" id="ch12" data-chapter-title="الفصل 12: Docker">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الثاني عشر • <span class="ltr-term">CHAPTER 12</span></div>
+          <h2 class="chapter-title"><span class="ltr-term">Docker</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch12" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. مكونات منظومة <span class="ltr-term">Docker</span></h3>
+        <p>
+          <span class="ltr-term">Docker</span> هي أشهر منصة سهّلت بناء وتشغيل وإدارة الـ <span class="ltr-term">Containers</span> وجعلتها تجربة موحدة للمطورين ومديري الأنظمة.
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Docker Engine</span>:</strong> المحرك الأساسي ويتكون من <span class="ltr-term">Docker Daemon</span> (الخدمة الخلفية <span class="ltr-term">dockerd</span> اللي بتدير الصور والحاويات والشبكات والتخزين) و<span class="ltr-term">Docker Client</span> (واجهة سطر الأوامر <span class="ltr-term">docker CLI</span> اللي بتبعت الأوامر للـ <span class="ltr-term">Daemon</span>).</li>
+          <li><strong><span class="ltr-term">Docker Image</span> و<span class="ltr-term">Docker Container</span>:</strong> قالب التطبيق الجاهز مقابل النسخة العاملة منه.</li>
+          <li><strong><span class="ltr-term">Dockerfile</span>:</strong> ملف نصي يحتوي على تعليمات بناء الـ <span class="ltr-term">Docker Image</span> خطوة بخطوة.</li>
+          <li><strong><span class="ltr-term">Docker Registry</span> و<span class="ltr-term">Docker Hub</span>:</strong> مستودع تخزين وتوزيع الصور، و<span class="ltr-term">Docker Hub</span> هو أشهر سجل عام للصور الرسمية والمجتمعية.</li>
+          <li><strong><span class="ltr-term">Docker Volumes</span> و<span class="ltr-term">Docker Networks</span>:</strong> <span class="ltr-term">Volumes</span> لحفظ البيانات بشكل دائم مستقل عن دورة حياة الحاوية، و<span class="ltr-term">Networks</span> لربط الحاويات ببعضها وبالعالم الخارجي.</li>
+          <li><strong><span class="ltr-term">Docker Compose</span>:</strong> أداة لتعريف وتشغيل تطبيقات متعددة الخدمات (<span class="ltr-term">Multi-container apps</span>) عبر ملف <span class="ltr-term">YAML</span> واحد.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. أوامر <span class="ltr-term">Docker</span> العملية وما يحدث داخلياً</h3>
+        <pre><code>docker version
+docker pull nginx
+docker images
+docker run -d -p 8080:80 nginx
+docker ps
+docker stop &lt;container_id&gt;
+docker rm &lt;container_id&gt;
+docker build -t my-app:1.0 .
+docker compose up -d</code></pre>
+        <ul class="styled-list">
+          <li><code>docker version</code>: يعرض إصدارات <span class="ltr-term">Client</span> و<span class="ltr-term">Server/Engine</span>.</li>
+          <li><code>docker pull nginx</code>: ينزل صورة <span class="ltr-term">nginx</span> وطبقاتها من الـ <span class="ltr-term">Registry</span>.</li>
+          <li><code>docker images</code>: يعرض الصور المخزنة محلياً على الجهاز.</li>
+          <li><code>docker run -d -p 8080:80 nginx</code>: ينشئ ويشغل حاوية من صورة <span class="ltr-term">nginx</span> في الخلفية (<code>-d</code>) ويربط المنفذ <code>8080</code> على المضيف بالمنفذ <code>80</code> داخل الحاوية (<code>-p 8080:80</code>).</li>
+          <li><code>docker ps</code>: يعرض الحاويات النشطة حالياً.</li>
+          <li><code>docker stop &lt;id&gt;</code> ثم <code>docker rm &lt;id&gt;</code>: يوقف الحاوية بأمان ثم يحذفها.</li>
+          <li><code>docker build -t my-app:1.0 .</code>: يبني صورة جديدة من <span class="ltr-term">Dockerfile</span> في المجلد الحالي (<code>.</code>) ويسميها <code>my-app:1.0</code>.</li>
+          <li><code>docker compose up -d</code>: يشغل الخدمات المعرفة في ملف <span class="ltr-term">Compose</span> في الخلفية.</li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>3. مثال عملي لـ <span class="ltr-term">Dockerfile</span> ونشر <span class="ltr-term">Nginx</span></h3>
+        <pre><code># 1. Start from an official lightweight base image
+FROM nginx:alpine
+
+# 2. Copy custom static website files into Nginx default html directory
+COPY ./site /usr/share/nginx/html
+
+# 3. Document that the container listens on port 80
+EXPOSE 80</code></pre>
+        <p>
+          بعد بناء الصورة بـ <code>docker build -t company-site:1.0 .</code> وتشغيلها بـ <code>docker run -d --name web-site -p 8080:80 company-site:1.0</code>، يقدر أي مستخدم يفتح الموقع عبر منفذ <code>8080</code> على عنوان المضيف بينما يقدم <span class="ltr-term">Nginx</span> ملفات الموقع من داخل الحاوية.
+        </p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 13 -->
+    <section class="chapter-section theme-cont" id="ch13" data-chapter-title="الفصل 13: مقارنة عميقة: Virtual Machines vs Containers">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الثالث عشر • <span class="ltr-term">CHAPTER 13</span></div>
+          <h2 class="chapter-title">مقارنة عميقة: <span class="ltr-term">Virtual Machines</span> vs <span class="ltr-term">Containers</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch13" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>البند</th>
+              <th><span class="ltr-term">Virtual Machines (VMs)</span></th>
+              <th><span class="ltr-term">Containers</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>المعمارية والنواة</strong></td>
+              <td>كل <span class="ltr-term">VM</span> فيها <span class="ltr-term">Guest OS</span> ونواة خاصة بيها فوق <span class="ltr-term">Hypervisor</span>.</td>
+              <td>تتشارك في نواة نظام التشغيل المضيف (<span class="ltr-term">Shared Kernel</span>) بدون <span class="ltr-term">Guest OS</span> لكل حاوية.</td>
+            </tr>
+            <tr>
+              <td><strong>العزل والحدود الأمنية</strong></td>
+              <td>عزل قوي على مستوى الهاردوير والـ <span class="ltr-term">Hypervisor</span>.</td>
+              <td>عزل على مستوى الـ <span class="ltr-term">OS</span> عبر <span class="ltr-term">Namespaces</span> و<span class="ltr-term">cgroups</span>، ويتطلب ضبطاً أمنياً دقيقاً.</td>
+            </tr>
+            <tr>
+              <td><strong>سرعة التشغيل واستهلاك الموارد</strong></td>
+              <td>إقلاع أبطأ واستهلاك أعلى للـ <span class="ltr-term">RAM</span> والقرص بسبب <span class="ltr-term">Guest OS</span>.</td>
+              <td>تشغيل شبه فوري (ثوانٍ) واستهلاك أخف للموارد.</td>
+            </tr>
+            <tr>
+              <td><strong>قابلية النقل والتوسع</strong></td>
+              <td>نقل صور/أقراص أكبر حجماً وتوسع أبطأ نسبياً.</td>
+              <td>قابلية نقل عالية جداً (<span class="ltr-term">Portability</span>) وتوسع سريع جداً (<span class="ltr-term">Scalability</span>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout green">
+        <span class="callout-title">متى نستخدم VM ومتى نستخدم Container؟ وكيف يتكاملان؟</span>
+        نستخدم الـ <span class="ltr-term">VM</span> لما نحتاج نظام تشغيل مختلف تماماً أو عزلاً صارماً على مستوى الـ <span class="ltr-term">Hypervisor</span> أو تطبيقات تقليدية، ونستخدم الـ <span class="ltr-term">Container</span> لتطبيقات الويب الحديثة والـ <span class="ltr-term">Microservices</span> اللي تحتاج سرعة نشر وتوسع وقابلية نقل. هما لا يلغيان بعضهما، بل يتكاملان في البنية الحديثة.
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch13_vm_vs_c">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 8: مقارنة جانبية مباشرة — <span class="ltr-term">Virtual Machine</span> مقابل <span class="ltr-term">Container</span></div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">عرض المقارنة</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 285" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="VM Stack: كل VM تحمل App + Libraries + Full Guest OS فوق Hypervisor والهاردوير." transform="translate(20,16)">
+              <rect width="380" height="252" rx="10" fill="#102444" stroke="#38bdf8" stroke-width="2"/>
+              <text x="190" y="28" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Virtual Machine</text>
+              <rect x="24" y="44" width="332" height="42" rx="6" fill="#0c1b33" stroke="#60a5fa"/>
+              <text x="190" y="70" fill="#f1f5f9" font-size="11" text-anchor="middle">App + Binaries / Libraries</text>
+              <rect x="24" y="94" width="332" height="42" rx="6" fill="#172554" stroke="#93c5fd"/>
+              <text x="190" y="120" fill="#bfdbfe" font-size="11" font-weight="bold" text-anchor="middle">Full Guest OS (Kernel + OS Stack)</text>
+              <rect x="24" y="144" width="332" height="40" rx="6" fill="#1e1b4b" stroke="#a855f7"/>
+              <text x="190" y="169" fill="#e9d5ff" font-size="11" font-weight="bold" text-anchor="middle">Hypervisor</text>
+              <rect x="24" y="192" width="332" height="44" rx="6" fill="#060e1b" stroke="#22c55e"/>
+              <text x="190" y="219" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">Physical Infrastructure</text>
+            </g>
+            <g class="diag-node" data-info="Container Stack: الحاويات تحمل App + Dependencies وتشارك Host OS Kernel عبر Container Engine." transform="translate(420,16)">
+              <rect width="380" height="252" rx="10" fill="#102444" stroke="#22c55e" stroke-width="2"/>
+              <text x="190" y="28" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">Container</text>
+              <rect x="24" y="44" width="158" height="42" rx="6" fill="#052e16" stroke="#22c55e"/>
+              <text x="103" y="70" fill="#dcfce7" font-size="11" text-anchor="middle">App 1 + Libs</text>
+              <rect x="198" y="44" width="158" height="42" rx="6" fill="#052e16" stroke="#22c55e"/>
+              <text x="277" y="70" fill="#dcfce7" font-size="11" text-anchor="middle">App 2 + Libs</text>
+              <rect x="24" y="94" width="332" height="42" rx="6" fill="#0c1b33" stroke="#38bdf8"/>
+              <text x="190" y="120" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">Container Engine (Docker / Runtime)</text>
+              <rect x="24" y="144" width="332" height="40" rx="6" fill="#1e1b4b" stroke="#a855f7"/>
+              <text x="190" y="169" fill="#e9d5ff" font-size="11" font-weight="bold" text-anchor="middle">Host OS (Shared Kernel)</text>
+              <rect x="24" y="192" width="332" height="44" rx="6" fill="#060e1b" stroke="#22c55e"/>
+              <text x="190" y="219" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">Physical Infrastructure</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي طبقة في مقارنة VM و Container.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 14 -->
+    <section class="chapter-section theme-cont" id="ch14" data-chapter-title="الفصل 14: تشغيل Containers داخل Virtual Machines">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الرابع عشر • <span class="ltr-term">CHAPTER 14</span></div>
+          <h2 class="chapter-title">تشغيل <span class="ltr-term">Containers</span> داخل <span class="ltr-term">Virtual Machines</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch14" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. معمارية شائعة جداً في البنية الحديثة</h3>
+        <p>
+          في بيئات الشركات والسحابة، من الشائع جداً الجمع بين الطبقتين بالشكل التالي:
+          <span class="ltr-term">Physical Server → VMware ESXi / Hyper-V → Linux Virtual Machine → Docker Engine → Multiple Containers</span>.
+        </p>
+        <p>
+          ليه ده شائع؟ لأن طبقة الـ <span class="ltr-term">Hypervisor</span> والـ <span class="ltr-term">VM</span> بتوفر عزلاً قوياً على مستوى البنية التحتية، وسهولة إدارة وتخزين ونقل وإعداد <span class="ltr-term">Templates</span>، بينما طبقة <span class="ltr-term">Docker Engine</span> والـ <span class="ltr-term">Containers</span> جوه الـ <span class="ltr-term">VM</span> بتوفر سرعة نشر التطبيقات وتوحيد بيئات التشغيل وتقليل الـ <span class="ltr-term">OS overhead</span> لكل تطبيق.
+        </p>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch14_hybrid">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 9: معمارية <span class="ltr-term">VM + Docker</span> المدمجة</div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">عرض الطبقات</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 295" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="Multiple Containers: عدة حاويات مستقلة للتطبيقات والخدمات المصغرة داخل نفس Linux VM." transform="translate(80,14)">
+              <rect width="660" height="52" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
+              <text x="330" y="32" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Multiple Containers (Web • API • Worker • Cache)</text>
+            </g>
+            <g class="diag-node" data-info="Docker Engine: تدير صور وحاويات Docker وشبكاتها وحجوم التخزين داخل الـ Linux VM." transform="translate(80,76)">
+              <rect width="660" height="44" rx="8" fill="#0c1b33" stroke="#38bdf8" stroke-width="2"/>
+              <text x="330" y="27" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">Docker Engine (dockerd / containerd)</text>
+            </g>
+            <g class="diag-node" data-info="Linux Virtual Machine: آلة افتراضية مستقلة توفر عزل البنية التحتية وسهولة الإدارة والنقل." transform="translate(80,130)">
+              <rect width="660" height="44" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+              <text x="330" y="27" fill="#bfdbfe" font-size="12" font-weight="bold" text-anchor="middle">Linux Virtual Machine (Guest OS + vCPU + vRAM + vDisk)</text>
+            </g>
+            <g class="diag-node" data-info="Type 1 Hypervisor: مثل VMware ESXi أو Hyper-V أو KVM لإدارة الـ VMs وتوزيع موارد السيرفر." transform="translate(80,184)">
+              <rect width="660" height="44" rx="8" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+              <text x="330" y="27" fill="#e9d5ff" font-size="12" font-weight="bold" text-anchor="middle">Hypervisor (VMware ESXi / Microsoft Hyper-V / KVM)</text>
+            </g>
+            <g class="diag-node" data-info="Physical Server: السيرفر الفيزيائي الأساسي في مركز البيانات." transform="translate(80,238)">
+              <rect width="660" height="42" rx="8" fill="#060e1b" stroke="#f97316" stroke-width="2"/>
+              <text x="330" y="26" fill="#fb923c" font-size="12" font-weight="bold" text-anchor="middle">Physical Server Hardware</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي طبقة لمعرفة مسؤوليتها في المعمارية المدمجة.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 15 -->
+    <section class="chapter-section theme-k8s" id="ch15" data-chapter-title="الفصل 15: تنسيق الحاويات Container Orchestration">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل الخامس عشر • <span class="ltr-term">CHAPTER 15</span></div>
+          <h2 class="chapter-title">تنسيق الحاويات <span class="ltr-term">Container Orchestration</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch15" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. إيه اللي بيحصل لما يكون عندك مئات أو آلاف الـ <span class="ltr-term">Containers</span>؟</h3>
+        <p>
+          تشغيل حاوية أو اتنين يدوياً أمر بسيط، لكن لما النظام يكبر ويبقى فيه مئات أو آلاف الحاويات موزعة على سيرفرات كتير، الإدارة اليدوية بتصبح شبه مستحيلة. هنا يظهر دور <span class="ltr-term">Container Orchestration</span> (تنسيق الحاويات) وأشهر أنظمته <span class="ltr-term">Kubernetes</span>.
+        </p>
+        <ul class="styled-list">
+          <li><strong><span class="ltr-term">Scheduling</span> و<span class="ltr-term">Deployment</span>:</strong> اختيار العقدة (<span class="ltr-term">Node</span>) الأنسب لتشغيل الحاوية ونشر التحديثات بشكل منظم.</li>
+          <li><strong><span class="ltr-term">Scaling</span>:</strong> زيادة أو تقليل عدد نسخ التطبيق تلقائياً أو حسب الضغط.</li>
+          <li><strong><span class="ltr-term">Self-Healing</span>:</strong> إعادة تشغيل الحاوية المتعطلة أو استبدالها تلقائياً لو <span class="ltr-term">Node</span> وقع.</li>
+          <li><strong><span class="ltr-term">Load Balancing</span> و<span class="ltr-term">Service Discovery</span>:</strong> توزيع حركة المرور على النسخ العاملة واكتشاف عناوين الخدمات ديناميكياً.</li>
+          <li><strong><span class="ltr-term">Rolling Updates</span> و<span class="ltr-term">High Availability</span>:</strong> تحديث التطبيق تدريجياً بدون توقف الخدمة وضمان استمرارية التشغيل.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 16 -->
+    <section class="chapter-section theme-k8s" id="ch16" data-chapter-title="الفصل 16: معمارية Kubernetes">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الفصل السادس عشر • <span class="ltr-term">CHAPTER 16</span></div>
+          <h2 class="chapter-title">معمارية <span class="ltr-term">Kubernetes</span></h2>
+        </div>
+        <button class="complete-chapter-btn" data-complete-ch="ch16" type="button">تحديد كـ مكتمل</button>
+      </div>
+
+      <div class="topic-block">
+        <h3>1. مكونات <span class="ltr-term">Kubernetes Cluster</span></h3>
+        <p>
+          عنقود <span class="ltr-term">Kubernetes</span> (<span class="ltr-term">Cluster</span>) يتكون من <span class="ltr-term">Control Plane</span> (مسؤول اتخاذ القرار وإدارة حالة العنقود) و<span class="ltr-term">Worker Nodes</span> (العقد اللي بتشغل أحمال العمل الفعلية).
+        </p>
+        <ul class="styled-list">
+          <li><strong>مكونات <span class="ltr-term">Control Plane</span>:</strong>
+            <span class="ltr-term">API Server</span> (الواجهة المركزية لكل طلبات الإدارة و<span class="ltr-term">kubectl</span>)،
+            <span class="ltr-term">etcd</span> (قاعدة بيانات القيمة-المفتاح الموزعة اللي بتحفظ حالة العنقود بالكامل)،
+            <span class="ltr-term">Scheduler</span> (يختار الـ <span class="ltr-term">Worker Node</span> المناسب لكل <span class="ltr-term">Pod</span> جديد)،
+            و<span class="ltr-term">Controller Manager</span> (يشغل وحدات التحكم اللي تراقب الحالة الفعلية وتطابقها مع الحالة المطلوبة).
+          </li>
+          <li><strong>مكونات <span class="ltr-term">Worker Node</span>:</strong>
+            <span class="ltr-term">Kubelet</span> (الوكيل اللي يتواصل مع <span class="ltr-term">API Server</span> ويتأكد إن الـ <span class="ltr-term">Pods</span> شغالة بالحالة المطلوبة)،
+            <span class="ltr-term">Kube-proxy</span> (يدير قواعد الشبكة وتوجيه الترافيك للخدمات)،
+            و<span class="ltr-term">Container Runtime</span> (لتشغيل الحاويات فعلياً).
+          </li>
+          <li><strong>كائنات العمل الأساسية:</strong>
+            <span class="ltr-term">Pod</span> (أصغر وحدة نشر في <span class="ltr-term">Kubernetes</span> وقد تضم حاوية أو أكثر تتشارك الشبكة والتخزين)،
+            <span class="ltr-term">Deployment</span> (يدير نسخ الـ <span class="ltr-term">Pods</span> والتحديثات التدريجية <span class="ltr-term">Rolling Updates</span>)،
+            <span class="ltr-term">Service</span> (يوفر نقطة اتصال ثابتة وعنواناً لاكتشاف وموازنة الحمل لمجموعة <span class="ltr-term">Pods</span>)،
+            <span class="ltr-term">Namespace</span> (عزل منطقي للموارد داخل العنقود)،
+            <span class="ltr-term">ConfigMap</span> و<span class="ltr-term">Secret</span> (لفصل إعدادات التطبيق والبيانات الحساسة عن صورة الحاوية)،
+            و<span class="ltr-term">PersistentVolume</span> (لتوفير تخزين دائم يتجاوز عمر الـ <span class="ltr-term">Pod</span>).
+          </li>
+        </ul>
+      </div>
+
+      <div class="topic-block">
+        <h3>2. دورة حياة نشر تطبيق وأوامر <span class="ltr-term">kubectl</span></h3>
+        <p>
+          لما ترسل ملف تعريف <span class="ltr-term">Deployment</span> عبر <span class="ltr-term">kubectl</span>، يستقبله <span class="ltr-term">API Server</span> ويسجله في <span class="ltr-term">etcd</span>، ثم ينشئ الـ <span class="ltr-term">Controller Manager</span> الـ <span class="ltr-term">Pods</span> المطلوبة، ويختار <span class="ltr-term">Scheduler</span> عقدة مناسبة لكل <span class="ltr-term">Pod</span>، ثم يقوم <span class="ltr-term">Kubelet</span> على العقدة المختارة بتشغيل الحاويات عبر الـ <span class="ltr-term">Container Runtime</span>، بينما يضبط <span class="ltr-term">Kube-proxy</span> توجيه الشبكة للـ <span class="ltr-term">Service</span>.
+        </p>
+        <pre><code>kubectl get nodes
+kubectl apply -f deployment.yaml
+kubectl get pods -o wide
+kubectl logs &lt;pod-name&gt;
+kubectl describe pod &lt;pod-name&gt;
+kubectl scale deployment web-app --replicas=3</code></pre>
+      </div>
+
+      <div class="diagram-studio" data-diagram="ch16_k8s">
+        <div class="diagram-toolbar">
+          <div class="diagram-heading">مخطط 10: معمارية عنقود <span class="ltr-term">Kubernetes Cluster</span> التفاعلية</div>
+          <div class="diagram-controls">
+            <button class="diag-btn active" data-flow="all" type="button">العنقود الكامل</button>
+            <button class="diag-btn" data-flow="deploy" type="button">مسار نشر Pod</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg">
+            <g class="diag-node" data-info="Control Plane: يستقبل أوامر API Server ويحفظ الحالة في etcd ويوزع Pods عبر Scheduler ويديرها بـ Controller Manager." transform="translate(25,18)">
+              <rect width="770" height="118" rx="10" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+              <text x="385" y="26" fill="#e9d5ff" font-size="13" font-weight="bold" text-anchor="middle">Control Plane</text>
+              <rect x="20" y="40" width="170" height="60" rx="6" fill="#0c1b33" stroke="#c084fc"/>
+              <text x="105" y="66" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">API Server</text>
+              <text x="105" y="84" fill="#94a3b8" font-size="10" text-anchor="middle">kubectl & Cluster API</text>
+              <rect x="205" y="40" width="170" height="60" rx="6" fill="#0c1b33" stroke="#c084fc"/>
+              <text x="290" y="66" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">etcd</text>
+              <text x="290" y="84" fill="#94a3b8" font-size="10" text-anchor="middle">Cluster State Store</text>
+              <rect x="390" y="40" width="175" height="60" rx="6" fill="#0c1b33" stroke="#c084fc"/>
+              <text x="477" y="66" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">Scheduler</text>
+              <text x="477" y="84" fill="#94a3b8" font-size="10" text-anchor="middle">Assigns Pods to Nodes</text>
+              <rect x="580" y="40" width="170" height="60" rx="6" fill="#0c1b33" stroke="#c084fc"/>
+              <text x="665" y="66" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">Controller Manager</text>
+              <text x="665" y="84" fill="#94a3b8" font-size="10" text-anchor="middle">Reconciles Desired State</text>
+            </g>
+            <g class="diag-node" data-info="Worker Node 1: تشغل Pods عبر Container Runtime ويديرها Kubelet وينظم الشبكة Kube-proxy." transform="translate(25,156)">
+              <rect width="372" height="144" rx="10" fill="#102444" stroke="#22c55e" stroke-width="2"/>
+              <text x="186" y="26" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Worker Node 1</text>
+              <rect x="16" y="38" width="162" height="40" rx="6" fill="#0c1b33" stroke="#38bdf8"/>
+              <text x="97" y="63" fill="#f1f5f9" font-size="11" text-anchor="middle">Kubelet + Kube-proxy</text>
+              <rect x="194" y="38" width="162" height="40" rx="6" fill="#0c1b33" stroke="#38bdf8"/>
+              <text x="275" y="63" fill="#f1f5f9" font-size="11" text-anchor="middle">Container Runtime</text>
+              <rect x="16" y="88" width="340" height="42" rx="6" fill="#052e16" stroke="#22c55e"/>
+              <text x="186" y="114" fill="#86efac" font-size="11" font-weight="bold" text-anchor="middle">Pods (App Containers + Service + PV)</text>
+            </g>
+            <g class="diag-node" data-info="Worker Node 2: عقدة عامل إضافية لزيادة السعة وتوزيع الأحمال وتحقيق التوافر العالي." transform="translate(423,156)">
+              <rect width="372" height="144" rx="10" fill="#102444" stroke="#22c55e" stroke-width="2"/>
+              <text x="186" y="26" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">Worker Node 2</text>
+              <rect x="16" y="38" width="162" height="40" rx="6" fill="#0c1b33" stroke="#38bdf8"/>
+              <text x="97" y="63" fill="#f1f5f9" font-size="11" text-anchor="middle">Kubelet + Kube-proxy</text>
+              <rect x="194" y="38" width="162" height="40" rx="6" fill="#0c1b33" stroke="#38bdf8"/>
+              <text x="275" y="63" fill="#f1f5f9" font-size="11" text-anchor="middle">Container Runtime</text>
+              <rect x="16" y="88" width="340" height="42" rx="6" fill="#052e16" stroke="#22c55e"/>
+              <text x="186" y="114" fill="#86efac" font-size="11" font-weight="bold" text-anchor="middle">Pods (App Containers + Service + PV)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diag-inspector">
+          <div class="diag-inspector-title">تفاصيل المكون المحدد</div>
+          <div class="diag-inspector-desc">اضغط على أي مكون في عنقود Kubernetes لعرض دوره.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 3: HISTORICAL TIMELINE -->
+    <section class="chapter-section theme-virt" id="timeline-sec" data-chapter-title="الخط الزمني التاريخي للبنية التحتية">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">الجزء الثالث • <span class="ltr-term">HISTORICAL TIMELINE</span></div>
+          <h2 class="chapter-title">الخط الزمني لتطور البنية التحتية والافتراضية والحاويات</h2>
+        </div>
+      </div>
+      <div class="timeline-grid">
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 1</span>
+          <h4><span class="ltr-term">Traditional Physical Servers</span></h4>
+          <p>تخصيص سيرفر فيزيائي لكل حمل عمل؛ عالج الحاجة للعزل المبدئي لكنه سبب هدر موارد وتكلفة عالية.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 2</span>
+          <h4><span class="ltr-term">Hardware Virtualization</span></h4>
+          <p>تجريد الهاردوير ودعم التسريع العتادي (<span class="ltr-term">VT-x / AMD-V</span>) لتشغيل عدة <span class="ltr-term">VMs</span> على سيرفر واحد.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 3</span>
+          <h4><span class="ltr-term">Type 1 Hypervisors</span></h4>
+          <p>انتشار <span class="ltr-term">ESXi</span> و<span class="ltr-term">Hyper-V</span> و<span class="ltr-term">KVM</span> في مراكز البيانات لتحقيق أداء عالٍ وكفاءة تشغيلية.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 4</span>
+          <h4><span class="ltr-term">Type 2 Hypervisors</span></h4>
+          <p>أدوات مكتبية مثل <span class="ltr-term">Workstation</span> و<span class="ltr-term">VirtualBox</span> لتسهيل الاختبار والتطوير المحلي.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 5</span>
+          <h4><span class="ltr-term">Linux Containers</span></h4>
+          <p>عزل العمليات والموارد على مستوى النواة عبر <span class="ltr-term">Namespaces</span> و<span class="ltr-term">cgroups</span> قبل ظهور <span class="ltr-term">Docker</span>.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 6</span>
+          <h4><span class="ltr-term">Docker</span></h4>
+          <p><strong>ملاحظة تاريخية:</strong> <span class="ltr-term">Docker</span> لم يخترع مفهوم الحاويات من الصفر، لكنه قدّم تجربة موحدة وسهلة لبناء ومشاركة وتشغيل الصور والحاويات.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 7</span>
+          <h4><span class="ltr-term">Kubernetes</span></h4>
+          <p>حل تعقيد إدارة آلاف الحاويات عبر الأتمتة والتوسع التلقائي والتعافي الذاتي وتوازن الحمل.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-era">المرحلة 8</span>
+          <h4><span class="ltr-term">Modern Cloud-Native Infrastructure</span></h4>
+          <p>دمج مرن بين <span class="ltr-term">VMs</span> و<span class="ltr-term">Containers</span> و<span class="ltr-term">Kubernetes</span> في بيئات هجينة وسحابية عالية الموثوقية.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 5B: INTERACTIVE COMPARISON TOOL -->
+    <section class="chapter-section theme-virt" id="compare-sec" data-chapter-title="أداة المقارنة التفاعلية بين التقنيات">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">أداة تفاعلية • <span class="ltr-term">INTERACTIVE COMPARISON</span></div>
+          <h2 class="chapter-title">قارن بين أي تقنيتين من التقنيات الأساسية</h2>
+        </div>
+      </div>
+      <div class="compare-selectors">
+        <div>
+          <label for="techSelectA">التقنية الأولى</label>
+          <select id="techSelectA"></select>
+        </div>
+        <div>
+          <label for="techSelectB">التقنية الثانية</label>
+          <select id="techSelectB"></select>
+        </div>
+      </div>
+      <div id="comparisonOutputBox" class="table-wrap"></div>
+    </section>
+
+    <!-- PART 5A: KNOWLEDGE CHECKS (25 QUESTIONS) -->
+    <section class="chapter-section theme-k8s" id="quiz-sec" data-chapter-title="اختبارات قياس الفهم (25 سؤالاً)">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">تقييم تفاعلي • <span class="ltr-term">25 KNOWLEDGE CHECKS</span></div>
+          <h2 class="chapter-title">اختبارات قياس الفهم (25 سؤالاً تغطي جميع الفصول)</h2>
+        </div>
+      </div>
+      <div class="quiz-score-bar">
+        <div>
+          <strong>النتيجة الحالية:</strong> <span id="quizScoreText">0 / 25</span>
+          <span style="margin-right:14px;color:var(--text-muted);" id="quizAnsweredText">(تمت الإجابة على 0 من 25)</span>
+        </div>
+        <button class="diag-btn" id="resetQuizBtn" type="button">إعادة ضبط الاختبار</button>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <!-- PART 5C: GLOSSARY -->
+    <section class="chapter-section theme-cont" id="glossary-sec" data-chapter-title="قاموس المصطلحات التقنية">
+      <div class="chapter-header">
+        <div>
+          <div class="chapter-kicker">مرجع سريع • <span class="ltr-term">TECHNICAL GLOSSARY</span></div>
+          <h2 class="chapter-title">قاموس المصطلحات التقنية (عربي + إنجليزي)</h2>
+        </div>
+      </div>
+      <div class="glossary-filter-row">
+        <input type="search" id="glossarySearchInput" placeholder="ابحث عن مصطلح مثل Hypervisor أو Namespaces أو etcd..." />
+      </div>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  // 1. Theme & Mobile Sidebar
+  const themeToggleBtn = document.getElementById("themeToggleBtn");
+  const htmlEl = document.documentElement;
+  const savedTheme = localStorage.getItem("course_theme") || "dark";
+
+  function applyTheme(theme) {
+    htmlEl.setAttribute("data-theme", theme);
+    localStorage.setItem("course_theme", theme);
+    themeToggleBtn.textContent = theme === "dark" ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن";
+  }
+  applyTheme(savedTheme);
+
+  themeToggleBtn.addEventListener("click", () => {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+  });
+
+  const menuToggleBtn = document.getElementById("menuToggleBtn");
+  const sidebar = document.getElementById("sidebar");
+  menuToggleBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+  sidebar.querySelectorAll(".nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+      if (window.innerWidth <= 960) sidebar.classList.remove("open");
+    });
+  });
+
+  // 2. Learning Progress & Chapter Completion
+  const chapterIds = [
+    "ch1","ch2","ch3","ch4","ch5","ch6","ch7","ch8","ch9",
+    "ch10","ch11","ch12","ch13","ch14","ch15","ch16"
+  ];
+  let completedChapters = JSON.parse(localStorage.getItem("completed_chapters_v1") || "[]");
+
+  function renderProgress() {
+    const validDone = completedChapters.filter(id => chapterIds.includes(id));
+    const pct = Math.round((validDone.length / chapterIds.length) * 100);
+    document.getElementById("progressPercentText").textContent = pct + "%";
+    document.getElementById("progressBarFill").style.width = pct + "%";
+
+    document.querySelectorAll("[data-complete-ch]").forEach(btn => {
+      const ch = btn.getAttribute("data-complete-ch");
+      const isDone = validDone.includes(ch);
+      btn.classList.toggle("completed", isDone);
+      btn.textContent = isDone ? "✓ مكتمل" : "تحديد كـ مكتمل";
+    });
+
+    document.querySelectorAll(".nav-link[data-ch]").forEach(link => {
+      const ch = link.getAttribute("data-ch");
+      link.classList.toggle("done-link", validDone.includes(ch));
+    });
+  }
+
+  document.querySelectorAll("[data-complete-ch]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ch = btn.getAttribute("data-complete-ch");
+      if (completedChapters.includes(ch)) {
+        completedChapters = completedChapters.filter(x => x !== ch);
+      } else {
+        completedChapters.push(ch);
+      }
+      localStorage.setItem("completed_chapters_v1", JSON.stringify(completedChapters));
+      renderProgress();
+    });
+  });
+  renderProgress();
+
+  // Active nav highlight on scroll
+  const sections = document.querySelectorAll("section[id]");
+  const navLinks = document.querySelectorAll(".nav-link[data-ch]");
+  window.addEventListener("scroll", () => {
+    let currentId = "";
+    sections.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if (top <= 140) currentId = sec.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle("active", a.getAttribute("data-ch") === currentId);
+    });
+  }, { passive: true });
+
+  // 3. Global Search across sections
+  const globalSearchInput = document.getElementById("globalSearchInput");
+  const searchResultsBanner = document.getElementById("searchResultsBanner");
+  const searchResultsList = document.getElementById("searchResultsList");
+  const searchResultsTitle = document.getElementById("searchResultsTitle");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+  globalSearchInput.addEventListener("input", () => {
+    const q = globalSearchInput.value.trim().toLowerCase();
+    if (q.length < 2) {
+      searchResultsBanner.classList.remove("visible");
+      return;
+    }
+    const matches = [];
+    sections.forEach(sec => {
+      const title = sec.getAttribute("data-chapter-title") || sec.querySelector("h2")?.textContent || sec.id;
+      const text = sec.innerText;
+      if (text.toLowerCase().includes(q)) {
+        const idx = text.toLowerCase().indexOf(q);
+        const start = Math.max(0, idx - 60);
+        const snippet = text.slice(start, idx + 120).replace(/\s+/g, " ");
+        matches.push({ id: sec.id, title, snippet });
+      }
+    });
+
+    searchResultsBanner.classList.add("visible");
+    searchResultsTitle.textContent = `نتائج البحث عن "${globalSearchInput.value}" (${matches.length})`;
+    if (!matches.length) {
+      searchResultsList.innerHTML = `<p style="color:var(--text-muted)">لم يتم العثور على نتائج مطابقة.</p>`;
+    } else {
+      searchResultsList.innerHTML = matches.map(m => `
+        <div class="search-result-item">
+          <a href="#${m.id}" style="font-weight:800;color:var(--virt-blue);text-decoration:none;">${m.title}</a>
+          <div style="font-size:0.86rem;color:var(--text-secondary);margin-top:4px;">...${m.snippet}...</div>
+        </div>
+      `).join("");
+    }
+  });
+
+  clearSearchBtn.addEventListener("click", () => {
+    globalSearchInput.value = "";
+    searchResultsBanner.classList.remove("visible");
+  });
+
+  // 4. Interactive Diagrams
+  document.querySelectorAll(".diagram-studio").forEach(studio => {
+    const nodes = studio.querySelectorAll(".diag-node");
+    const inspectorTitle = studio.querySelector(".diag-inspector-title");
+    const inspectorDesc = studio.querySelector(".diag-inspector-desc");
+    const btns = studio.querySelectorAll(".diag-btn");
+
+    nodes.forEach(node => {
+      node.addEventListener("click", () => {
+        nodes.forEach(n => n.classList.remove("selected"));
+        node.classList.add("selected");
+        const rawInfo = node.getAttribute("data-info") || "";
+        const parts = rawInfo.split(":");
+        inspectorTitle.textContent = parts[0] || "مكون معماري";
+        inspectorDesc.textContent = parts.slice(1).join(":").trim() || rawInfo;
+      });
+    });
+
+    btns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        btns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.getAttribute("data-flow");
+        inspectorTitle.textContent = "وضع العرض: " + btn.textContent;
+        if (mode === "data" || mode === "vmbus" || mode === "deploy" || mode === "dr" || mode === "iso") {
+          inspectorDesc.textContent = "تم تفعيل وضع التركيز التفاعلي — اضغط على أي صندوق في المخطط لقراءة دوره التفصيلي في هذا المسار.";
+        } else {
+          inspectorDesc.textContent = "عرض كامل للبنية — اضغط على أي عنصر في المخطط للاطلاع على شرحه الهندسي.";
+        }
+      });
+    });
+  });
+
+  // 5. Interactive Comparison Tool
+  const techProfiles = {
+    "Hyper-V": {
+      name: "Microsoft Hyper-V",
+      type: "Type 1 Hypervisor (Parent / Child Partitions)",
+      isolation: "عزل على مستوى Partitions و Hypervisor مع VMBus و VSP/VSC",
+      bestFor: "بيئات Windows Server والشركات والسحابة الخاصة والهجينة",
+      storageNet: "VHDX، Virtual Switch (External/Internal/Private)، Live Migration، Replica"
+    },
+    "VMware Workstation": {
+      name: "VMware Workstation",
+      type: "Type 2 Hosted Hypervisor (يعتمد تقليدياً على Host OS)",
+      isolation: "عزل آلات افتراضية على جهاز عمل محلي (Windows / Linux)",
+      bestFor: "المطورون، مهندسو الأنظمة، التجارب والمعامل الشخصية",
+      storageNet: "VMDK، شبكات VMnet (NAT, Bridged, Host-only)، Snapshots و Clones"
+    },
+    "VMware ESXi": {
+      name: "VMware ESXi",
+      type: "Type 1 Bare-Metal Hypervisor للسيرفرات",
+      isolation: "طبقة مراقب افتراضي مدمجة مباشرة فوق هاردوير السيرفر",
+      bestFor: "مراكز البيانات المؤسسية وإدارتها مركزياً عبر vCenter Server",
+      storageNet: "VMDK، VMFS، SAN/NAS/iSCSI، vSwitch، vMotion و HA و DRS"
+    },
+    "VirtualBox": {
+      name: "Oracle VirtualBox",
+      type: "Type 2 Hosted Hypervisor متعدد المنصات",
+      isolation: "عزل محلي فوق نظام تشغيل مضيف على أنظمة تشغيل متعددة",
+      bestFor: "الطلاب، المختبرات السريعة، التطوير والاختبار عبر أنظمة تشغيل مختلفة",
+      storageNet: "VDI / VMDK / VHD، أوضاع NAT و Bridged و Host-only و Internal"
+    },
+    "Docker": {
+      name: "Docker",
+      type: "منصة Containerization تعتمد على نواة النظام المضيف",
+      isolation: "Namespaces و cgroups و Union Filesystem (OverlayFS) مع Shared Kernel",
+      bestFor: "تغليف التطبيقات وتوحيد بيئات التطوير والإنتاج ونشر الخدمات السريع",
+      storageNet: "Docker Images و Dockerfile و Volumes و Bridge/Overlay Networks و Compose"
+    },
+    "Kubernetes": {
+      name: "Kubernetes",
+      type: "منصة Container Orchestration لإدارة العناقيد (Clusters)",
+      isolation: "يدير Pods عبر Control Plane و Worker Nodes مع عزل منطقي بـ Namespaces",
+      bestFor: "إدارة مئات أو آلاف الحاويات بتوسع تلقائي وتعافٍ ذاتي وتوازن أحمال",
+      storageNet: "Pods، Deployments، Services، ConfigMaps، Secrets، PersistentVolumes"
+    }
+  };
+
+  const selectA = document.getElementById("techSelectA");
+  const selectB = document.getElementById("techSelectB");
+  const comparisonOutputBox = document.getElementById("comparisonOutputBox");
+
+  Object.keys(techProfiles).forEach(key => {
+    const optA = document.createElement("option");
+    optA.value = key;
+    optA.textContent = techProfiles[key].name;
+    selectA.appendChild(optA);
+
+    const optB = document.createElement("option");
+    optB.value = key;
+    optB.textContent = techProfiles[key].name;
+    selectB.appendChild(optB);
+  });
+  selectA.value = "Hyper-V";
+  selectB.value = "Docker";
+
+  function renderComparison() {
+    const a = techProfiles[selectA.value];
+    const b = techProfiles[selectB.value];
+    comparisonOutputBox.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>وجه المقارنة</th>
+            <th>${a.name}</th>
+            <th>${b.name}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>النوع والمعمارية</strong></td><td>${a.type}</td><td>${b.type}</td></tr>
+          <tr><td><strong>العزل وإدارة الموارد</strong></td><td>${a.isolation}</td><td>${b.isolation}</td></tr>
+          <tr><td><strong>أفضل سيناريو استخدام</strong></td><td>${a.bestFor}</td><td>${b.bestFor}</td></tr>
+          <tr><td><strong>التخزين والشبكات والإدارة</strong></td><td>${a.storageNet}</td><td>${b.storageNet}</td></tr>
+        </tbody>
+      </table>
+    `;
+  }
+  selectA.addEventListener("change", renderComparison);
+  selectB.addEventListener("change", renderComparison);
+  renderComparison();
+
+  // 6. 25 Knowledge Check Questions
+  const quizData = [
+    { ch: "الفصل 1", q: "في المثال الرقمي لسيرفر بـ 16 Core و 64GB RAM وتطبيق يستهلك 2 Core و 8GB RAM، كم نسبة الـ RAM غير المستغلة تقريباً؟", opts: ["12.5%", "50%", "87.5%", "25%"], ans: 2, exp: "56 GB من أصل 64 GB غير مستغلة، و 56 / 64 = 87.5%." },
+    { ch: "الفصل 1", q: "ما وظيفة الـ NIC في السيرفر الفيزيائي؟", opts: ["تخزين البيانات بعد فصل الكهرباء", "ربط السيرفر بالشبكة وإرسال واستقبال حزم البيانات", "تنفيذ العمليات الحسابية الأولية", "تبريد المعالج"], ans: 1, exp: "NIC يرمز لـ Network Interface Card وهو المسؤول عن الاتصال بالشبكة." },
+    { ch: "الفصل 2", q: "أي من التالي يُعد هدفاً أساسياً لظهور Virtualization على السيرفرات؟", opts: ["زيادة عدد السيرفرات الفيزيائية لكل تطبيق", "دمج الموارد ورفع كفاءة الاستغلال وعزل أحمال العمل", "إلغاء أنظمة التشغيل تماماً", "منع تشغيل أكثر من نظام تشغيل"], ans: 1, exp: "الافتراضية تحقق Hardware Abstraction و Consolidation و Isolation ورفع كفاءة الهاردوير." },
+    { ch: "الفصل 3", q: "ما هو الـ Guest Operating System؟", opts: ["نظام التشغيل المثبت داخل الـ Virtual Machine", "نظام التشغيل الأساسي على لابتوب المطور فقط", "برنامج تحرير النصوص", "تعريف كارت الشاشة فقط"], ans: 0, exp: "الـ Guest OS هو نظام التشغيل اللي بيشتغل جوه الـ VM نفسها." },
+    { ch: "الفصل 3", q: "ما دور تقنيات مثل Intel VT-x و AMD-V؟", opts: ["ضغط ملفات الفيديو", "تسريع الافتراضية بمساعدة الهاردوير", "إدارة البريد الإلكتروني", "تشفير كلمات المرور فقط"], ans: 1, exp: "تدعم المعالجات أوضاع تنفيذ وتراجم تساند الـ Hypervisor في تشغيل الـ VMs بكفاءة." },
+    { ch: "الفصل 4", q: "أين يعمل Type 1 Hypervisor؟", opts: ["مباشرة على الهاردوير الفيزيائي بدون Host OS تقليدي يسبقه", "فقط داخل متصفح الويب", "فوق نظام تشغيل مكتبي فقط", "داخل قاعدة بيانات"], ans: 0, exp: "يُعرف بـ Bare-Metal Hypervisor ويعمل مباشرة فوق الهاردوير." },
+    { ch: "الفصل 4", q: "كيف يُصنف Microsoft Hyper-V؟", opts: ["Type 2 فقط", "Type 1 Hypervisor", "Container Runtime فقط", "أداة نسخ احتياطي فقط"], ans: 1, exp: "Hyper-V مراقب افتراضي من النوع الأول Type 1 ويعتمد على Parent و Child Partitions." },
+    { ch: "الفصل 4", q: "ما المعلومة الصحيحة بخصوص VMware Workstation؟", opts: ["مراقب Type 1 مخصص لمراكز البيانات فقط", "يُصنف تقليدياً كـ Type 2 ويعمل كتطبيق فوق Host OS", "لا يدعم تشغيل الـ VMs محلياً", "بديل لـ Kubernetes"], ans: 1, exp: "Workstation يُصنف تقليدياً كـ Type 2 ويُستخدم بكثرة للتطوير والاختبار والمعامل." },
+    { ch: "الفصل 4", q: "ما مكونات منظومة KVM الأساسية في Linux؟", opts: ["وحدات نواة KVM + QEMU + libvirt", "vCenter + VMBus + VSP", "Docker Hub + Compose", "kubelet + etcd"], ans: 0, exp: "KVM يعمل كوحدة في نواة Linux مع QEMU لمحاكاة الأجهزة وlibvirt للإدارة." },
+    { ch: "الفصل 5", q: "ما وظيفة VMBus في معمارية Hyper-V؟", opts: ["قناة اتصال عالية السرعة بين Parent و Child Partitions", "وحدة تبريد للسيرفر", "برنامج تصفح ملفات", "نوع من أنواع الـ RAID"], ans: 0, exp: "يربط VMBus بين VSCs في الـ Child Partition و VSPs في الـ Parent Partition." },
+    { ch: "الفصل 5", q: "أين تعمل الـ VSPs في Hyper-V؟", opts: ["في الـ Parent Partition", "في الـ Child Partition فقط", "خارج السيرفر", "في ذاكرة الكاش فقط"], ans: 0, exp: "Virtualization Service Providers تعمل في الـ Parent Partition لخدمة طلبات الـ VSCs." },
+    { ch: "الفصل 5", q: "ما الفرق الأساسي بين VHD و VHDX؟", opts: ["VHDX أحدث ويدعم سعات أكبر وحماية أفضل ضد تلف البيانات", "VHD يدعم سعات أكبر من VHDX دائماً", "لا يوجد أي فرق بينهما", "VHDX مخصص للشبكات فقط"], ans: 0, exp: "VHDX هو الجيل الأحدث والأكثر متانة من تنسيق أقراص Hyper-V الافتراضية." },
+    { ch: "الفصل 6", q: "ما دور VMware vCenter Server؟", opts: ["إدارة مركزية لمضيفي ESXi وميزات مثل vMotion و HA و DRS", "كتابة كود Python", "تبديل كروت الشاشة", "تشغيل حاويات Docker بدون Linux"], ans: 0, exp: "vCenter يجمع مضيفي ESXi ويوفر إدارة مركزية وميزات متقدمة للتوافر وتوزيع الأحمال." },
+    { ch: "الفصل 7", q: "في Hyper-V، أي Virtual Switch يسمح بالاتصال بين الـ VMs والـ Host OS فقط دون كارت شبكة خارجي مباشر؟", opts: ["External Virtual Switch", "Internal Virtual Switch", "Private Virtual Switch", "NAT Switch فقط"], ans: 1, exp: "Internal Switch يربط الـ VMs مع الـ Host OS ولا يرتبط مباشرة بكارت شبكة خارجي." },
+    { ch: "الفصل 7", q: "أي Virtual Switch في Hyper-V يقتصر الاتصال فيه على الـ VMs فيما بينها فقط؟", opts: ["Private Virtual Switch", "External Virtual Switch", "Internal Virtual Switch", "Bridged Switch"], ans: 0, exp: "Private Switch يعزل الاتصال بين الـ VMs على نفس المضيف فقط." },
+    { ch: "الفصل 8", q: "ما الفرق الجوهري بين VM Snapshot و Backup؟", opts: ["Snapshot للرجوع السريع مؤقتاً وليس بديلاً عن Backup مستقل وآمن", "Snapshot يحفظ نسخة في قارة أخرى تلقائياً", "Backup لا يمكن استعادته", "لا يوجد فرق بينهما"], ans: 0, exp: "الـ Backup نسخة مستقلة لحماية البيانات والتعافي الحقيقي، بينما Snapshot لقطة حالة." },
+    { ch: "الفصل 8", q: "ما ميزة Thick / Fixed Provisioning مقارنة بـ Thin / Dynamic؟", opts: ["حجز المساحة مسبقاً وتجنب مفاجآت التمدد والامتلاء أثناء التشغيل", "عدم استهلاك أي مساحة قرص مطلقاً", "إلغاء الحاجة للتخزين الفيزيائي", "تشغيل التطبيقات بدون نظام تشغيل"], ans: 0, exp: "التخصيص الثابت يحجز السعة بالكامل من البداية." },
+    { ch: "الفصل 9", q: "ما المقصود بـ Live Migration؟", opts: ["نقل VM شغالة من مضيف لآخر دون توقف ملحوظ للخدمة", "حذف الـ VM أثناء التشغيل", "إطفاء السيرفر الفيزيائي", "تغيير اسم المطور"], ans: 0, exp: "تتيح Live Migration نقل الحمل الحي لصيانة الهاردوير أو موازنة الموارد." },
+    { ch: "الفصل 9", q: "ما المقصود بـ Nested Virtualization؟", opts: ["تشغيل Hypervisor و VMs داخل VM أخرى", "تشغيل قرصين صلبين فقط", "إيقاف الشبكة الافتراضية", "دمج قاعدة بيانات مع متصفح"], ans: 0, exp: "تُستخدم كثيراً في المعامل والاختبارات لتشغيل بيئة افتراضية داخل VM." },
+    { ch: "الفصل 10", q: "ما المشكلة التي تلخصها عبارة It works on my machine؟", opts: ["اختلاف بيئة التطوير عن بيئة الإنتاج والمكتبات والتبعيات", "تعطل شاشة اللابتوب", "نفاذ حبر الطابعة", "بطء الإنترنت المنزلي فقط"], ans: 0, exp: "اختلاف المكتبات وإصداراتها وإعدادات البيئة يسبب فشل التطبيق عند نقله لبيئة أخرى." },
+    { ch: "الفصل 11", q: "على أي مستوى تعمل Containerization؟", opts: ["على مستوى نظام التشغيل OS-level بمشاركة النواة", "بمحاكاة كاملة للـ BIOS لكل حاوية", "على مستوى كابل الشبكة", "داخل شاشة العرض"], ans: 0, exp: "تعتمد الحاويات على نواة النظام المضيف مع عزل وتحديد موارد." },
+    { ch: "الفصل 11", q: "ما وظيفة Namespaces و cgroups في Linux؟", opts: ["Namespaces توفر العزل و cgroups تتحكم في حدود الموارد", "Namespaces تحذف الملفات و cgroups تشغل الصوت", "كلاهما للرسم ثلاثي الأبعاد", "كلاهما لإدارة البريد"], ans: 0, exp: "Namespaces تعزل الرؤية (PID, NET, MNT...) و cgroups تقيد استهلاك CPU و RAM." },
+    { ch: "الفصل 12", q: "ماذا يفعل الأمر docker run -d -p 8080:80 nginx؟", opts: ["يشغل حاوية nginx في الخلفية ويربط منفذ 8080 على المضيف بمنفذ 80 في الحاوية", "يحذف كل صور Docker من الجهاز", "يحدث نظام التشغيل المضيف", "ينشئ عنقود Kubernetes"], ans: 0, exp: "-d للتشغيل في الخلفية و -p 8080:80 لربط المنافذ." },
+    { ch: "الفصل 14", q: "لماذا يشيع تشغيل Docker Containers داخل Linux VMs فوق Hypervisor؟", opts: ["للجمع بين عزل وإدارة البنية التحتية في الـ VMs وسرعة وقابلية نقل الحاويات", "لأن Docker لا يعمل إلا داخل VM دائماً", "لتعطيل الشبكة", "لزيادة حجم الصورة أضعافاً"], ans: 0, exp: "يجمع النهج بين مزايا طبقة الافتراضية وطبقة الحاويات." },
+    { ch: "الفصل 16", q: "ما دور etcd و Kubelet في Kubernetes؟", opts: ["etcd يخزن حالة العنقود و Kubelet يدير Pods على Worker Node", "etcd يشغل متصفح و Kubelet يحذف السجلات", "كلاهما قاعدة بيانات خارجية للعملاء", "لا علاقة لهما بـ Kubernetes"], ans: 0, exp: "etcd هو مخزن حالة العنقود في Control Plane، و Kubelet هو وكيل العقدة العاملة." }
+  ];
+
+  const quizContainer = document.getElementById("quizContainer");
+  const quizScoreText = document.getElementById("quizScoreText");
+  const quizAnsweredText = document.getElementById("quizAnsweredText");
+  const resetQuizBtn = document.getElementById("resetQuizBtn");
+  let userAnswers = {};
+
+  function updateQuizScore() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    Object.entries(userAnswers).forEach(([idx, chosen]) => {
+      if (Number(chosen) === quizData[Number(idx)].ans) score++;
+    });
+    quizScoreText.textContent = `${score} / ${quizData.length}`;
+    quizAnsweredText.textContent = `(تمت الإجابة على ${answeredCount} من ${quizData.length})`;
+  }
+
+  function renderQuiz() {
+    quizContainer.innerHTML = quizData.map((item, qIdx) => {
+      const chosen = userAnswers[qIdx];
+      const isAnswered = chosen !== undefined;
+      return `
+        <div class="quiz-question-card">
+          <div class="quiz-q-meta">سؤال ${qIdx + 1} • ${item.ch}</div>
+          <div class="quiz-q-text">${item.q}</div>
+          <div class="quiz-options">
+            ${item.opts.map((opt, oIdx) => {
+              let cls = "quiz-option-btn";
+              if (isAnswered) {
+                if (oIdx === item.ans) cls += " correct";
+                else if (oIdx === chosen && oIdx !== item.ans) cls += " wrong";
+              }
+              return `<button class="${cls}" type="button" data-q="${qIdx}" data-o="${oIdx}" ${isAnswered ? "disabled" : ""}>${opt}</button>`;
+            }).join("")}
+          </div>
+          <div class="quiz-explanation ${isAnswered ? "show" : ""}">
+            <strong>التوضيح:</strong> ${item.exp}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    quizContainer.querySelectorAll(".quiz-option-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const qIdx = Number(btn.getAttribute("data-q"));
+        const oIdx = Number(btn.getAttribute("data-o"));
+        userAnswers[qIdx] = oIdx;
+        renderQuiz();
+        updateQuizScore();
+      });
+    });
+  }
+
+  resetQuizBtn.addEventListener("click", () => {
+    userAnswers = {};
+    renderQuiz();
+    updateQuizScore();
+  });
+  renderQuiz();
+  updateQuizScore();
+
+  // 7. Glossary
+  const glossaryItems = [
+    { en: "Physical Server", ar: "سيرفر فيزيائي", desc: "جهاز خادم مادي مزود بمعالج وذاكرة وتخزين وشبكة للعمل المستمر." },
+    { en: "CPU Cores", ar: "أنوية المعالج", desc: "وحدات المعالجة داخل المعالج التي تنفذ المهام والتعليمات." },
+    { en: "Hypervisor", ar: "المراقب الافتراضي", desc: "البرمجية التي تتيح تشغيل وإدارة الآلات الافتراضية فوق الموارد." },
+    { en: "Virtual Machine (VM)", ar: "آلة افتراضية", desc: "بيئة حوسبة افتراضية متكاملة بنظام تشغيل ضيف وموارد افتراضية." },
+    { en: "Type 1 Bare-Metal", ar: "مراقب افتراضي من النوع الأول", desc: "يعمل مباشرة على الهاردوير مثل ESXi و Hyper-V و KVM." },
+    { en: "Type 2 Hosted", ar: "مراقب افتراضي مستضاف", desc: "يعمل كتطبيق فوق نظام تشغيل مضيف مثل Workstation و VirtualBox." },
+    { en: "VMBus / VSP / VSC", ar: "ناقل ومزودو ومستهلكو خدمات Hyper-V", desc: "آلية اتصال عالية الكفاءة بين القسم الأب والأقسام الفرعية في Hyper-V." },
+    { en: "VHD / VHDX / VMDK", ar: "تنسيقات الأقراص الافتراضية", desc: "ملفات تمثل أقراصاً صلبة للآلات الافتراضية في Hyper-V و VMware." },
+    { en: "Live Migration", ar: "الترحيل الحي", desc: "نقل آلة افتراضية قيد التشغيل من مضيف لآخر دون توقف محسوس." },
+    { en: "Namespaces", ar: "مساحات الأسماء", desc: "ميزة عزل في النواة تمنح الحاوية رؤية مستقلة للعمليات والشبكة والملفات." },
+    { en: "cgroups (Control Groups)", ar: "مجموعات التحكم", desc: "آلية لتحديد ومراقبة حصص الموارد مثل المعالج والذاكرة." },
+    { en: "Union Filesystem / OverlayFS", ar: "نظام الملفات الموحد", desc: "يدمج طبقات الصورة للقراءة فقط مع طبقة كتابة للحاوية." },
+    { en: "Docker Engine & Compose", ar: "محرك وأداة تنسيق Docker", desc: "تشغيل وإدارة الحاويات وبناء الصور وتشغيل تطبيقات متعددة الخدمات." },
+    { en: "Kubernetes Control Plane & Nodes", ar: "مستوى التحكم والعقد في Kubernetes", desc: "تنسيق وإدارة وتشغيل وتوسيع وحماية الحاويات في عناقيد موزعة." },
+    { en: "Pod & Deployment & Service", ar: "وحدة النشر والخدمة في Kubernetes", desc: "Pod يضم الحاويات، Deployment يدير النسخ والتحديثات، Service يوفّر اتصالاً مستقراً." }
+  ];
+
+  const glossaryGrid = document.getElementById("glossaryGrid");
+  const glossarySearchInput = document.getElementById("glossarySearchInput");
+
+  function renderGlossary(filter = "") {
+    const f = filter.trim().toLowerCase();
+    const list = glossaryItems.filter(g =>
+      g.en.toLowerCase().includes(f) || g.ar.toLowerCase().includes(f) || g.desc.toLowerCase().includes(f)
+    );
+    glossaryGrid.innerHTML = list.map(g => `
+      <div class="glossary-item">
+        <div class="glossary-term-en">${g.en}</div>
+        <div class="glossary-term-ar">${g.ar}</div>
+        <div class="glossary-desc">${g.desc}</div>
+      </div>
+    `).join("");
+  }
+
+  glossarySearchInput.addEventListener("input", () => renderGlossary(glossarySearchInput.value));
+  renderGlossary();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+1. Static Hosting – استضافة المواقع الثابتة
+2. Frontend Framework Hosting
+3. Backend Hosting – استضافة الـ Backend
+4. VPS Deployment – سيرفر خاص
+5. Docker Deployment – النشر باستخدام Docker
+6. Cloud Platforms – الاستضافة السحابية
+7. Serverless Deployment
+8. Database Hosting – استضافة قواعد البيانات
+9. Traditional Web Hosting – الاستضافة التقليدية
+10. CI/CD Deployment – النشر التلقائي

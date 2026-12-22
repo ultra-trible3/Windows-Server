@@ -1,0 +1,129 @@
+DEVOPS ENGINEERING ROADMAP
+Personal Learning Roadmap
+
+========================================
+
+SKILLS COMPLETED
+
+[✓] Linux Administration 1 [✓] Nginx [✓] Docker [✓] Windows Server [✓] Git & GitHub [✓] Python Basics
+
+========================================
+
+SKILLS TO LEARN
+
+PHASE 1: INFRASTRUCTURE FUNDAMENTALS
+
+[ ] Networking Fundamentals
+
+- TCP/IP
+- OSI Model
+- DNS
+- DHCP
+- Subnetting
+- VLANs
+- Routing
+- Firewalls
+
+
+[ ] Linux Administration 2
+
+- Users & Permissions
+- SSH
+- Systemd & Services
+- Storage & LVM
+- Logs
+- Troubleshooting
+
+
+[ ] Bash Scripting
+
+[ ] Docker Advanced
+
+- Docker Compose
+- Docker Networks
+- Docker Volumes
+- Dockerfile Optimization
+- Container Security
+
+
+PHASE 2: AUTOMATION
+
+[ ] Ansible [ ] Python for Automation [ ] YAML [ ] Advanced Git & GitHub
+
+PHASE 3: CI/CD
+
+[ ] GitHub Actions [ ] Jenkins [ ] CI/CD Pipelines
+
+PHASE 4: CLOUD & INFRASTRUCTURE
+
+[ ] AWS
+
+- EC2
+- S3
+- IAM
+- VPC
+- Load Balancing
+- CloudWatch
+
+
+[ ] Terraform [ ] Infrastructure as Code [ ] Cloud Networking [ ] Cloud Security
+
+PHASE 5: CONTAINER ORCHESTRATION
+
+[ ] Kubernetes [ ] Helm [ ] Container Registry [ ] Kubernetes Networking
+
+PHASE 6: MONITORING & SECURITY
+
+[ ] Prometheus [ ] Grafana [ ] ELK Stack / OpenSearch [ ] Linux Security [ ] Cloud Security [ ] Backup & Disaster Recovery
+
+PHASE 7: PRACTICAL PROJECTS
+
+[ ] Project 1: Linux Server + Nginx [ ] Project 2: Dockerized Application [ ] Project 3: Windows Server + Active Directory [ ] Project 4: Automated Deployment using Ansible [ ] Project 5: CI/CD using GitHub Actions [ ] Project 6: AWS Cloud Deployment [ ] Project 7: Terraform Infrastructure [ ] Project 8: Kubernetes Deployment [ ] Project 9: Monitoring using Prometheus & Grafana
+
+========================================
+
+RECOMMENDED LEARNING ORDER
+Networking
+Linux Administration 2
+Bash Scripting
+Docker Advanced
+Ansible
+Python Automation
+GitHub Actions
+AWS
+Terraform
+Kubernetes
+Prometheus & Grafana
+
+========================================
+
+FINAL CAREER GOAL
+
+Junior DevOps Engineer
+
+Required Skills:
+
+Linux Administration
+Networking
+Docker
+Git & GitHub
+Python & Bash
+Ansible
+CI/CD
+AWS
+Terraform
+Kubernetes
+Monitoring
+
+========================================
+
+IMPORTANT NOTES
+Focus on practical implementation, not just courses.
+Build projects after every major phase.
+Upload projects to GitHub.
+Learn troubleshooting.
+Practice working with real server environments.
+Do not rush into Kubernetes before understanding Docker.
+Focus on understanding concepts rather than memorizing commands.
+
+GOAL: Become a skilled Junior DevOps Engineer.

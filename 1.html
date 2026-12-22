@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مخطط الشبكة الداخلية التفاعلي — Tailwind CSS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Segoe UI"', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .flow-line {
+      stroke-dasharray: 9 9;
+      animation: dashMove 1.15s linear infinite;
+    }
+
+    .paused .flow-line {
+      animation-play-state: paused;
+    }
+
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -18;
+      }
+    }
+
+    .link-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .link-group:hover .flow-line {
+      stroke-width: 4;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+    <!-- Top Bar -->
+    <header class="mb-5 flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg shadow-black/20 backdrop-blur xl:flex-row xl:items-center xl:justify-between">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20"></span>
+          <h1 class="text-lg font-bold tracking-tight text-white sm:text-xl">
+            مخطط الشبكة الداخلية التفاعلي (LAN Topology)
+          </h1>
+        </div>
+        <p class="mt-1 text-sm text-slate-400">
+          تتبع دورة الطلب من جهاز العميل (<span class="font-semibold text-emerald-400">START</span>) حتى تطبيق القسم داخل IIS (<span class="font-semibold text-rose-400">END</span>)
+        </p>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="deptSelect" class="sr-only">اختر القسم</label>
+        <select
+          id="deptSelect"
+          class="rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2 text-sm font-medium text-slate-100 outline-none transition hover:border-sky-400/60 focus:border-sky-400"
+        >
+          <option value="hr">القسم: HR (hr.corp.local)</option>
+          <option value="fin">القسم: Finance (fin.corp.local)</option>
+          <option value="it">القسم: IT / Ops (it.corp.local)</option>
+        </select>
+
+        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-950/70 p-1">
+          <button type="button" data-flow="full" class="flow-btn rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition sm:text-sm">
+            الدورة الكاملة
+          </button>
+          <button type="button" data-flow="dns" class="flow-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:text-white sm:text-sm">
+            DNS
+          </button>
+          <button type="button" data-flow="adds" class="flow-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:text-white sm:text-sm">
+            AD DS &amp; GP
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="stepBtn"
+          class="rounded-xl border border-sky-500/30 bg-sky-500/15 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25 sm:text-sm"
+        >
+          الخطوة التالية ▶
+        </button>
+
+        <button
+          type="button"
+          id="pauseBtn"
+          class="rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 sm:text-sm"
+        >
+          إيقاف الحركة ⏸
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- Diagram Canvas -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 shadow-lg shadow-black/20 lg:col-span-8">
+        <!-- Legend Strip -->
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-3 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              بداية الدورة (START)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+              نهاية الدورة (END)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+              DNS
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+              AD DS / GP
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-violet-400"></span>
+              IIS Web Apps
+            </span>
+          </div>
+          <span class="hidden text-slate-500 sm:inline">اضغط على أي سهم مرقّم أو سيرفر للتفاصيل</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg id="topology" viewBox="0 0 980 690" class="h-[640px] w-full min-w-[740px] select-none">
+            <defs>
+              <marker id="m-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <marker id="m-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+              </marker>
+              <marker id="m-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+              </marker>
+              <marker id="m-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" />
+              </marker>
+            </defs>
+
+            <!-- LAN Switch -->
+            <rect x="95" y="232" width="790" height="36" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <text x="490" y="255" text-anchor="middle" fill="#f1f5f9" font-size="13" font-weight="700">
+              Internal LAN Switch — 10.10.0.0/24 (Internal VLAN)
+            </text>
+
+            <!-- Animated Arrows -->
+            <g id="links-layer">
+              <!-- Step 1: Client -> Switch -->
+              <g class="link-group" data-step="1" data-flow="full dns adds">
+                <path id="s1-base" d="M 190 132 L 190 232" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.25" />
+                <path id="s1-flow" d="M 190 132 L 190 232" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#m-sky)" class="flow-line" />
+                <rect id="s1-pill" x="154" y="168" width="26" height="20" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                <text id="s1-num" x="167" y="182" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">1</text>
+              </g>
+
+              <!-- Step 2: Switch -> DNS -->
+              <g class="link-group" data-step="2" data-flow="full dns">
+                <path d="M 475 268 L 475 350" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.25" />
+                <path d="M 475 268 L 475 350" fill="none" stroke="#fbbf24" stroke-width="3" marker-end="url(#m-amber)" class="flow-line" />
+                <rect x="440" y="295" width="26" height="20" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" />
+                <text x="453" y="309" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="700">2</text>
+                <text x="515" y="309" text-anchor="middle" fill="#cbd5e1" font-size="11">DNS (53)</text>
+              </g>
+
+              <!-- Step 3: DNS -> Switch -->
+              <g class="link-group" data-step="3" data-flow="full dns">
+                <path d="M 565 350 L 565 268" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.25" />
+                <path d="M 565 350 L 565 268" fill="none" stroke="#fbbf24" stroke-width="3" marker-end="url(#m-amber)" class="flow-line" />
+                <rect x="573" y="295" width="26" height="20" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" />
+                <text x="586" y="309" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="700">3</text>
+              </g>
+
+              <!-- Step 4: Switch <-> AD DS / GP -->
+              <g class="link-group" data-step="4" data-flow="full adds">
+                <path d="M 222 268 L 222 350" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.25" />
+                <path d="M 222 268 L 222 350" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#m-green)" class="flow-line" />
+                <path d="M 278 350 L 278 268" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.25" />
+                <path d="M 278 350 L 278 268" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#m-green)" class="flow-line" />
+                <rect x="186" y="295" width="26" height="20" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="1.5" />
+                <text x="199" y="309" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="700">4</text>
+                <text x="250" y="330" text-anchor="middle" fill="#cbd5e1" font-size="11">AD DS &amp; GP</text>
+              </g>
+
+              <!-- Step 5: AD DS <-> DNS -->
+              <g class="link-group" data-step="5" data-flow="dns adds">
+                <path d="M 380 415 L 430 415" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.25" />
+                <path d="M 380 415 L 430 415" fill="none" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#m-amber)" class="flow-line" />
+                <text x="405" y="405" text-anchor="middle" fill="#fde68a" font-size="10.5">SRV</text>
+              </g>
+
+              <!-- Step 6: Switch -> IIS -->
+              <g class="link-group" data-step="6" data-flow="full">
+                <path d="M 735 268 L 735 350" fill="none" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.25" />
+                <path d="M 735 268 L 735 350" fill="none" stroke="#a78bfa" stroke-width="3" marker-end="url(#m-violet)" class="flow-line" />
+                <rect x="700" y="295" width="26" height="20" rx="6" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5" />
+                <text x="713" y="309" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="700">5</text>
+                <text x="772" y="309" text-anchor="middle" fill="#cbd5e1" font-size="11">HTTP/S</text>
+              </g>
+
+              <!-- Step 7 (End): IIS -> Selected Dept App -->
+              <g class="link-group" data-step="7" data-flow="full">
+                <path id="end-base" d="M 800 268 L 800 452" fill="none" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.25" />
+                <path id="end-flow" d="M 800 268 L 800 452" fill="none" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#m-violet)" class="flow-line" />
+                <rect x="808" y="330" width="26" height="20" rx="6" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5" />
+                <text x="821" y="344" text-anchor="middle" fill="#ffe4e6" font-size="11" font-weight="700">6</text>
+              </g>
+            </g>
+
+            <!-- Clients -->
+            <g class="node-card cursor-pointer" data-node="client-hr" transform="translate(95, 42)">
+              <rect width="190" height="90" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+              <text id="start-hr" x="158" y="20" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800">● START</text>
+              <text x="95" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Client PC — HR</text>
+              <text x="95" y="60" text-anchor="middle" fill="#94a3b8" font-size="11">10.10.0.101 • Domain Joined</text>
+              <text x="95" y="77" text-anchor="middle" fill="#64748b" font-size="10.5">DNS: 10.10.0.10</text>
+            </g>
+
+            <g class="node-card cursor-pointer" data-node="client-fin" transform="translate(395, 42)">
+              <rect width="190" height="90" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+              <text id="start-fin" x="158" y="20" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800" opacity="0">● START</text>
+              <text x="95" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Client PC — Finance</text>
+              <text x="95" y="60" text-anchor="middle" fill="#94a3b8" font-size="11">10.10.0.102 • Domain Joined</text>
+              <text x="95" y="77" text-anchor="middle" fill="#64748b" font-size="10.5">DNS: 10.10.0.10</text>
+            </g>
+
+            <g class="node-card cursor-pointer" data-node="client-it" transform="translate(695, 42)">
+              <rect width="190" height="90" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+              <text id="start-it" x="158" y="20" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800" opacity="0">● START</text>
+              <text x="95" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Client PC — IT / Ops</text>
+              <text x="95" y="60" text-anchor="middle" fill="#94a3b8" font-size="11">10.10.0.103 • Domain Joined</text>
+              <text x="95" y="77" text-anchor="middle" fill="#64748b" font-size="10.5">DNS: 10.10.0.10</text>
+            </g>
+
+            <!-- Windows Server -->
+            <g class="node-card cursor-pointer" data-node="win-server" transform="translate(95, 350)">
+              <rect width="285" height="302" rx="16" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+              <text x="142.5" y="28" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="700">Windows Server</text>
+              <text x="142.5" y="46" text-anchor="middle" fill="#94a3b8" font-size="11">corp.local • IP: 10.10.0.5</text>
+
+              <rect x="18" y="60" width="249" height="48" rx="10" fill="#1e293b" stroke="#10b981" stroke-opacity="0.5" />
+              <text x="142.5" y="80" text-anchor="middle" fill="#ecfdf5" font-size="12" font-weight="700">AD DS (Active Directory)</text>
+              <text x="142.5" y="97" text-anchor="middle" fill="#94a3b8" font-size="10.5">Users, OUs, Groups, Auth</text>
+
+              <rect x="18" y="118" width="249" height="48" rx="10" fill="#1e293b" stroke="#10b981" stroke-opacity="0.5" />
+              <text x="142.5" y="138" text-anchor="middle" fill="#ecfdf5" font-size="12" font-weight="700">GP (Group Policy)</text>
+              <text x="142.5" y="155" text-anchor="middle" fill="#94a3b8" font-size="10.5">Policies, Security, Drives</text>
+
+              <rect x="18" y="176" width="249" height="106" rx="10" fill="#0b1220" stroke="#475569" stroke-dasharray="4 4" />
+              <text x="142.5" y="197" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">[ ... خدمات إضافية ]</text>
+              <text x="142.5" y="218" text-anchor="middle" fill="#94a3b8" font-size="10.5">• DHCP Server (توزيع IP تلقائي)</text>
+              <text x="142.5" y="237" text-anchor="middle" fill="#94a3b8" font-size="10.5">• File Server (مشاركة ملفات الأقسام)</text>
+              <text x="142.5" y="256" text-anchor="middle" fill="#94a3b8" font-size="10.5">• Internal CA (شهادات SSL/TLS)</text>
+            </g>
+
+            <!-- DNS Server -->
+            <g class="node-card cursor-pointer" data-node="dns-server" transform="translate(430, 350)">
+              <rect width="180" height="190" rx="16" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8" />
+              <text x="90" y="28" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="700">DNS Server</text>
+              <text x="90" y="46" text-anchor="middle" fill="#94a3b8" font-size="11">IP: 10.10.0.10</text>
+
+              <rect x="14" y="60" width="152" height="114" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.45" />
+              <text x="90" y="82" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Forward Lookup Zone</text>
+              <text x="90" y="103" text-anchor="middle" fill="#cbd5e1" font-size="10.5">hr.corp.local → .20</text>
+              <text x="90" y="122" text-anchor="middle" fill="#cbd5e1" font-size="10.5">fin.corp.local → .20</text>
+              <text x="90" y="141" text-anchor="middle" fill="#cbd5e1" font-size="10.5">it.corp.local → .20</text>
+              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="10">SRV &amp; A Records</text>
+            </g>
+
+            <!-- Web Server IIS -->
+            <g class="node-card cursor-pointer" data-node="iis-server" transform="translate(650, 350)">
+              <rect width="235" height="302" rx="16" fill="#0f172a" stroke="#a855f7" stroke-width="1.8" />
+              <text x="117.5" y="28" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="700">Web Server (IIS)</text>
+              <text x="117.5" y="46" text-anchor="middle" fill="#94a3b8" font-size="11">IP: 10.10.0.20 • Multi-App</text>
+
+              <!-- HR App -->
+              <rect id="app-hr" x="16" y="62" width="203" height="46" rx="10" fill="#1e293b" stroke="#fb7185" stroke-width="2.4" />
+              <text id="end-hr" x="195" y="77" text-anchor="middle" fill="#fb7185" font-size="10" font-weight="800">■ END</text>
+              <text x="108" y="83" text-anchor="middle" fill="#f5f3ff" font-size="11.5" font-weight="700">HR App (HR_Pool)</text>
+              <text x="117.5" y="99" text-anchor="middle" fill="#94a3b8" font-size="10">hr.corp.local أو /hr</text>
+
+              <!-- Finance App -->
+              <rect id="app-fin" x="16" y="116" width="203" height="46" rx="10" fill="#1e293b" stroke="#8b5cf6" stroke-opacity="0.55" />
+              <text id="end-fin" x="195" y="131" text-anchor="middle" fill="#fb7185" font-size="10" font-weight="800" opacity="0">■ END</text>
+              <text x="108" y="137" text-anchor="middle" fill="#f5f3ff" font-size="11.5" font-weight="700">Finance App (Fin_Pool)</text>
+              <text x="117.5" y="153" text-anchor="middle" fill="#94a3b8" font-size="10">fin.corp.local أو /finance</text>
+
+              <!-- IT App -->
+              <rect id="app-it" x="16" y="170" width="203" height="46" rx="10" fill="#1e293b" stroke="#8b5cf6" stroke-opacity="0.55" />
+              <text id="end-it" x="195" y="185" text-anchor="middle" fill="#fb7185" font-size="10" font-weight="800" opacity="0">■ END</text>
+              <text x="108" y="191" text-anchor="middle" fill="#f5f3ff" font-size="11.5" font-weight="700">IT / Ops App (IT_Pool)</text>
+              <text x="117.5" y="207" text-anchor="middle" fill="#94a3b8" font-size="10">it.corp.local أو /it</text>
+
+              <!-- More -->
+              <rect x="16" y="224" width="203" height="58" rx="10" fill="#0b1220" stroke="#475569" stroke-dasharray="4 4" />
+              <text x="117.5" y="246" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">[ ... أقسام أخرى ]</text>
+              <text x="117.5" y="266" text-anchor="middle" fill="#94a3b8" font-size="10">Sales / Admin • Windows Auth</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Side Inspector -->
+      <aside class="flex flex-col gap-5 lg:col-span-4">
+        <!-- Start -> End Summary -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 shadow-lg shadow-black/20">
+          <div class="mb-4 flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <h2 class="text-sm font-bold text-white">مسار الدورة الحالية</h2>
+            <span id="activeStepBadge" class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-semibold text-sky-300">
+              الكل (6 خطوات)
+            </span>
+          </div>
+
+          <div class="mb-4 grid grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5">
+              <div class="font-bold text-emerald-400">START • البداية</div>
+              <div id="startSummary" class="mt-0.5 font-medium text-slate-200">Client PC — HR</div>
+            </div>
+            <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-2.5">
+              <div class="font-bold text-rose-400">END • النهاية</div>
+              <div id="endSummary" class="mt-0.5 font-medium text-slate-200">HR App (IIS)</div>
+            </div>
+          </div>
+
+          <div id="stepsContainer" class="space-y-2"></div>
+        </div>
+
+        <!-- Details Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 shadow-lg shadow-black/20">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">تفاصيل العنصر أو الخطوة</span>
+          </div>
+          <h3 id="detailTitle" class="text-base font-bold text-white">نظرة عامة على الشبكة</h3>
+          <p id="detailBody" class="mt-2 text-sm leading-relaxed text-slate-300">
+            يستضيف سيرفر IIS تطبيقاً منفصلاً لكل قسم داخل نفس السيرفر مع فصل كل تطبيق في Application Pool خاص به، بينما يعتمد العملاء على DNS لحل الأسماء وعلى AD DS و GP لإدارة الهوية والسياسات.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const depts = {
+      hr: {
+        startText: "Client PC — HR",
+        endText: "HR App (IIS)",
+        startX: 190,
+        endY: 435,
+        startTag: "start-hr",
+        endTag: "end-hr",
+        appBox: "app-hr"
+      },
+      fin: {
+        startText: "Client PC — Finance",
+        endText: "Finance App (IIS)",
+        startX: 490,
+        endY: 489,
+        startTag: "start-fin",
+        endTag: "end-fin",
+        appBox: "app-fin"
+      },
+      it: {
+        startText: "Client PC — IT / Ops",
+        endText: "IT / Ops App (IIS)",
+        startX: 790,
+        endY: 543,
+        startTag: "start-it",
+        endTag: "end-it",
+        appBox: "app-it"
+      }
+    };
+
+    const steps = [
+      {
+        num: 1,
+        title: "بداية الطلب من جهاز العميل",
+        desc: "يبدأ المستخدم الطلب من جهاز القسم المنضم للدومين ويرسله عبر الشبكة الداخلية إلى Internal LAN Switch.",
+        match: [1]
+      },
+      {
+        num: 2,
+        title: "استعلام DNS Server",
+        desc: "يرسل الجهاز استعلام DNS لمعرفة عنوان IP الخاص باسم تطبيق القسم أو سجلات النطاق.",
+        match: [2]
+      },
+      {
+        num: 3,
+        title: "استلام عنوان IIS من DNS",
+        desc: "يرد سيرفر DNS بعنوان سيرفر الويب IIS ليتمكن جهاز العميل من إرسال طلب التطبيق إليه.",
+        match: [3]
+      },
+      {
+        num: 4,
+        title: "التحقق عبر AD DS وتطبيق GP",
+        desc: "يتحقق السيرفر المركزي (AD DS) من هوية المستخدم وصلاحياته، وتُطبّق سياسات المجموعة (Group Policy).",
+        match: [4]
+      },
+      {
+        num: 5,
+        title: "إرسال طلب HTTP/HTTPS إلى IIS",
+        desc: "ينتقل الطلب عبر السويتش الداخلي إلى سيرفر IIS على المنفذ 80 أو 443.",
+        match: [6]
+      },
+      {
+        num: 6,
+        title: "نهاية الدورة عند تطبيق القسم في IIS",
+        desc: "يوجّه IIS الطلب إلى تطبيق القسم المحدد داخل Application Pool المستقل الخاص به ويعيد الاستجابة.",
+        match: [7]
+      }
+    ];
+
+    const nodeInfo = {
+      "client-hr": {
+        title: "جهاز عميل — HR",
+        desc: "جهاز منضم للدومين يستخدم تطبيق HR المستضاف على IIS ويعتمد على DNS لحل الأسماء وعلى AD DS/GP للمصادقة والسياسات."
+      },
+      "client-fin": {
+        title: "جهاز عميل — Finance",
+        desc: "جهاز قسم المالية المتصل بتطبيق الحسابات على IIS مع تقييد الوصول بالصلاحيات والسياسات الأمنية."
+      },
+      "client-it": {
+        title: "جهاز عميل — IT / Ops",
+        desc: "جهاز قسم تقنية المعلومات أو العمليات المتصل بتطبيقه المخصص على IIS."
+      },
+      "win-server": {
+        title: "Windows Server (AD DS, GP & ...)",
+        desc: "يضم AD DS لإدارة المستخدمين والوحدات التنظيمية (OUs) والمصادقة، وGroup Policy (GP) لتطبيق السياسات، بالإضافة لخدمات أخرى مثل DHCP و File Server و CA."
+      },
+      "dns-server": {
+        title: "DNS Server",
+        desc: "يحوّل أسماء التطبيقات الداخلية (مثل hr.corp.local و fin.corp.local) إلى عنوان IP سيرفر IIS ويتكامل مع سجلات Active Directory."
+      },
+      "iis-server": {
+        title: "Web Server (IIS) — تطبيقات الأقسام",
+        desc: "يستضيف تطبيقاً مستقلاً لكل قسم داخل نفس سيرفر IIS، ويفصل كل قسم في Application Pool خاص به لمنع تأثير تعطل قسم على باقي الأقسام."
+      }
+    };
+
+    let currentDept = "hr";
+    let currentFlow = "full";
+    let selectedStepIdx = -1;
+    let paused = false;
+
+    const svg = document.getElementById("topology");
+    const deptSelect = document.getElementById("deptSelect");
+    const flowButtons = document.querySelectorAll(".flow-btn");
+    const stepBtn = document.getElementById("stepBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const linkGroups = document.querySelectorAll(".link-group");
+    const stepsContainer = document.getElementById("stepsContainer");
+
+    function applyDept() {
+      const cfg = depts[currentDept];
+
+      const d1 = `M ${cfg.startX} 132 L ${cfg.startX} 232`;
+      document.getElementById("s1-base").setAttribute("d", d1);
+      document.getElementById("s1-flow").setAttribute("d", d1);
+      document.getElementById("s1-pill").setAttribute("x", cfg.startX - 36);
+      document.getElementById("s1-num").setAttribute("x", cfg.startX - 23);
+
+      const dEnd = `M 800 268 L 800 ${cfg.endY}`;
+      document.getElementById("end-base").setAttribute("d", dEnd);
+      document.getElementById("end-flow").setAttribute("d", dEnd);
+
+      Object.keys(depts).forEach((key) => {
+        const d = depts[key];
+        const active = key === currentDept;
+        document.getElementById(d.startTag).setAttribute("opacity", active ? "1" : "0");
+        document.getElementById(d.endTag).setAttribute("opacity", active ? "1" : "0");
+        const box = document.getElementById(d.appBox);
+        box.setAttribute("stroke", active ? "#fb7185" : "#8b5cf6");
+        box.setAttribute("stroke-width", active ? "2.4" : "1.5");
+        box.setAttribute("stroke-opacity", active ? "1" : "0.55");
+      });
+
+      document.getElementById("startSummary").textContent = cfg.startText;
+      document.getElementById("endSummary").textContent = cfg.endText;
+    }
+
+    function renderSteps() {
+      stepsContainer.innerHTML = steps
+        .map((s, idx) => {
+          const isCurrent = idx === selectedStepIdx;
+          return `
+            <button
+              type="button"
+              data-step-idx="${idx}"
+              class="flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-right text-xs transition ${
+                isCurrent
+                  ? "border-sky-400/60 bg-sky-500/15 text-white"
+                  : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:bg-slate-800/60"
+              }"
+            >
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
+                isCurrent ? "bg-sky-400 font-bold text-slate-950" : "bg-slate-800 font-semibold text-slate-300"
+              }">${s.num}</span>
+              <span class="line-clamp-1 font-medium">${s.title}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      stepsContainer.querySelectorAll("[data-step-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedStepIdx = Number(btn.dataset.stepIdx);
+          updateVisuals();
+        });
+      });
+    }
+
+    function updateVisuals() {
+      renderSteps();
+
+      if (selectedStepIdx >= 0) {
+        const s = steps[selectedStepIdx];
+        document.getElementById("activeStepBadge").textContent = `الخطوة ${s.num} من ${steps.length}`;
+        document.getElementById("detailTitle").textContent = s.title;
+        document.getElementById("detailBody").textContent = s.desc;
+
+        linkGroups.forEach((lg) => {
+          const code = Number(lg.dataset.step);
+          lg.style.opacity = s.match.includes(code) ? "1" : "0.14";
+        });
+        return;
+      }
+
+      document.getElementById("activeStepBadge").textContent =
+        currentFlow === "full" ? "الكل (6 خطوات)" : `مسار ${currentFlow.toUpperCase()}`;
+
+      linkGroups.forEach((lg) => {
+        const flows = (lg.dataset.flow || "").split(" ");
+        const ok = currentFlow === "full" || flows.includes(currentFlow);
+        lg.style.opacity = ok ? "1" : "0.14";
+      });
+    }
+
+    deptSelect.addEventListener("change", (e) => {
+      currentDept = e.target.value;
+      applyDept();
+    });
+
+    flowButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStepIdx = -1;
+        currentFlow = btn.dataset.flow;
+
+        flowButtons.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? "flow-btn rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition sm:text-sm"
+            : "flow-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:text-white sm:text-sm";
+        });
+
+        updateVisuals();
+      });
+    });
+
+    stepBtn.addEventListener("click", () => {
+      selectedStepIdx = (selectedStepIdx + 1) % steps.length;
+      updateVisuals();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      svg.classList.toggle("paused", paused);
+      pauseBtn.textContent = paused ? "تشغيل الحركة ▶" : "إيقاف الحركة ⏸";
+    });
+
+    linkGroups.forEach((lg) => {
+      lg.addEventListener("click", () => {
+        const code = Number(lg.dataset.step);
+        const found = steps.findIndex((s) => s.match.includes(code));
+        if (found !== -1) {
+          selectedStepIdx = found;
+          updateVisuals();
+        }
+      });
+    });
+
+    document.querySelectorAll(".node-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const info = nodeInfo[card.dataset.node];
+        if (!info) return;
+        selectedStepIdx = -1;
+        document.getElementById("activeStepBadge").textContent = "مكوّن الشبكة";
+        document.getElementById("detailTitle").textContent = info.title;
+        document.getElementById("detailBody").textContent = info.desc;
+        renderSteps();
+      });
+    });
+
+    applyDept();
+    updateVisuals();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+
+Drive         Status
+
+C: 🔓 Encrypted and unlocked
+
+D: 🔒 Encrypted and locked
+
+F: 🔓⚠️: 
+
+- BitLocker is suspended: The drive is encrypted, but BitLocker protection is temporarily suspended.
+
+- Encryption is incomplete: BitLocker is still encrypting the drive.
+
+- Protection needs attention: Windows may be asking you to enable protection or back up the recovery key.
+
+- External drive: F: may be a USB or external drive with BitLocker To Go.
+
+------> manage-bde -status F:
+------> manage-bde -status
+default : bit locker is locked 

@@ -1,0 +1,34 @@
+API architecture style : describes how an API is designed, how clients communicate with it, and how data and operations are represented.
+ types 
+    - REST  
+    - SOAP 
+    - GraphQL 
+    - gRPC 
+    - WebSocket 
+    - Webhooks 
+    - Event-driven APIs 
+API Types Based on what ............ ? [style, authentication, implementation]
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+serializer API 
+ - XML 
+ - JSON 
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Software Architecture Styles / Patterns 
+  - Monolithic Architecture
+  - Microservices Architecture
+  - Serverless Architecture
+  - Layered Architecture
+  - Event-Driven Architecture
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Application Layer Protocol 
+ - HTTP
+ - FTP 
+ - DNS 
+ - SMTP 
+ - DHCP 
+ - SSH 
+ - MQTT
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+API     = you ask another service for something; 
+webhook = another service tells you something happened.

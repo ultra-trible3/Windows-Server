@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>macOS Filesystem Explorer</title>
+    <!-- FontAwesome for professional UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #1e1e1e;
+            --bg-sidebar: #252526;
+            --bg-sidebar-hover: #2a2d2e;
+            --bg-sidebar-active: #37373d;
+            --bg-panel: #181818;
+            --bg-card: #222222;
+            --border-color: #333333;
+            --text-primary: #cccccc;
+            --text-bright: #ffffff;
+            --text-muted: #858585;
+            --accent-blue: #007acc;
+            --accent-blue-hover: #1c97ea;
+            --accent-orange: #ce9178;
+            --accent-green: #4ec9b0;
+            --accent-purple: #c586c0;
+            --accent-yellow: #dcdcaa;
+            --badge-bg: #333333;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-stack);
+            font-size: 13px;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header */
+        .app-header {
+            background-color: #323233;
+            border-bottom: 1px solid var(--border-color);
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            user-select: none;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+            width: 60px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot.red { background-color: #ff5f56; }
+        .dot.yellow { background-color: #ffbd2e; }
+        .dot.green { background-color: #27c93f; }
+
+        .header-title {
+            font-weight: 600;
+            color: var(--text-bright);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: #3c3c3c;
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #505050;
+            color: var(--text-bright);
+        }
+
+        .btn.primary {
+            background-color: var(--accent-blue);
+            color: white;
+            border-color: transparent;
+        }
+
+        .btn.primary:hover {
+            background-color: var(--accent-blue-hover);
+        }
+
+        .btn.secondary {
+            background-color: #2d2d2d;
+        }
+
+        .icon-btn {
+            padding: 4px 8px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .search-container {
+            padding: 10px;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 18px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        #dir-search-input {
+            width: 100%;
+            background-color: #3c3c3c;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 6px 28px 6px 30px;
+            color: var(--text-bright);
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #dir-search-input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 18px;
+            top: 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .clear-search-btn:hover {
+            color: var(--text-bright);
+        }
+
+        .tree-header {
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            background-color: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background-color: var(--badge-bg);
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            color: var(--text-primary);
+        }
+
+        .file-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 0;
+            outline: none;
+        }
+
+        .file-tree::-webkit-scrollbar,
+        .info-panel-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .file-tree::-webkit-scrollbar-thumb,
+        .info-panel-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .tree-node {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tree-row {
+            display: flex;
+            align-items: center;
+            padding: 4px 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            position: relative;
+            gap: 6px;
+        }
+
+        .tree-row:hover {
+            background-color: var(--bg-sidebar-hover);
+        }
+
+        .tree-row.selected {
+            background-color: var(--bg-sidebar-active) !important;
+            color: var(--text-bright);
+        }
+
+        .tree-row.search-match {
+            background-color: rgba(0, 122, 204, 0.15);
+        }
+
+        .tree-toggle {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 10px;
+            transition: transform 0.15s ease;
+        }
+
+        .tree-toggle.expanded {
+            transform: rotate(90deg);
+        }
+
+        .tree-toggle.empty {
+            visibility: hidden;
+        }
+
+        .folder-icon {
+            color: #519aba;
+            font-size: 14px;
+        }
+
+        .tree-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tree-children {
+            display: none;
+            padding-left: 16px;
+        }
+
+        .tree-children.expanded {
+            display: block;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            background-color: var(--bg-panel);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .breadcrumb-bar {
+            background-color: #2d2d2d;
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .breadcrumb-item {
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .breadcrumb-item:hover {
+            color: var(--text-bright);
+            text-decoration: underline;
+        }
+
+        .breadcrumb-sep {
+            color: var(--text-muted);
+        }
+
+        .breadcrumb-item.current {
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .info-panel-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .info-panel {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Info Panel Styling */
+        .dir-header-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .dir-badge-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .tag.system { background-color: rgba(206, 145, 120, 0.2); color: var(--accent-orange); border: 1px solid rgba(206, 145, 120, 0.4); }
+        .tag.user { background-color: rgba(78, 201, 176, 0.2); color: var(--accent-green); border: 1px solid rgba(78, 201, 176, 0.4); }
+        .tag.app { background-color: rgba(0, 122, 204, 0.2); color: var(--accent-blue-hover); border: 1px solid rgba(0, 122, 204, 0.4); }
+        .tag.temp { background-color: rgba(197, 134, 192, 0.2); color: var(--accent-purple); border: 1px solid rgba(197, 134, 192, 0.4); }
+        .tag.symlink { background-color: rgba(220, 220, 170, 0.2); color: var(--accent-yellow); border: 1px solid rgba(220, 220, 170, 0.4); }
+
+        .dir-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 6px;
+            font-family: var(--font-mono);
+        }
+
+        .dir-path-string {
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 16px;
+            word-break: break-all;
+        }
+
+        .dir-purpose {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .info-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-bright);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .info-card ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .info-card ul li {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .info-card ul li i {
+            color: var(--accent-blue);
+            font-size: 11px;
+        }
+
+        .meta-key-value {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .meta-key {
+            color: var(--text-muted);
+        }
+
+        .meta-val {
+            color: var(--text-bright);
+            font-family: var(--font-mono);
+        }
+
+        /* Comparison View */
+        .comparison-view {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .comparison-view h2 {
+            font-size: 22px;
+            color: var(--text-bright);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .comparison-table-wrapper {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table th {
+            background-color: #252526;
+            color: var(--text-bright);
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background-color: rgba(255,255,255,0.02);
+        }
+
+        .architecture-spotlight {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .architecture-spotlight h3 {
+            font-size: 16px;
+            color: var(--text-bright);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .architecture-spotlight p {
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .architecture-spotlight ul {
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+
+        .architecture-spotlight li {
+            margin-bottom: 8px;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background-color: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 700px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            color: var(--text-bright);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: var(--text-bright);
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .glossary-item {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .glossary-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .glossary-term {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+
+        .glossary-def {
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .workspace {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: 250px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .header-actions .btn span {
+                display: none;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Toolbar / Header -->
+        <header class="app-header">
+            <div class="window-controls">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="header-title">
+                <i class="fa-brands fa-apple"></i> macOS Filesystem Explorer v2.6
+            </div>
+            <div class="header-actions">
+                <button id="compare-mode-btn" class="btn secondary" title="Toggle Linux vs macOS Comparison Mode">
+                    <i class="fa-solid fa-exchange-alt"></i> Comparison Mode
+                </button>
+                <button id="glossary-btn" class="btn secondary" title="Directory Glossary">
+                    <i class="fa-solid fa-book"></i> Glossary
+                </button>
+                <button id="expand-all-btn" class="btn secondary" title="Expand All Folders">
+                    <i class="fa-solid fa-angles-down"></i> Expand All
+                </button>
+                <button id="collapse-all-btn" class="btn secondary" title="Collapse All Folders">
+                    <i class="fa-solid fa-angles-up"></i> Collapse All
+                </button>
+                <button id="reset-root-btn" class="btn primary" title="Reset to Root (/)">
+                    <i class="fa-solid fa-house"></i> Reset Root
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <!-- Sidebar: Search & File Tree -->
+            <aside class="sidebar">
+                <div class="search-container">
+                    <i class="fa-solid fa-search search-icon"></i>
+                    <input type="text" id="dir-search-input" placeholder="Search directories (e.g. LaunchDaemons, Library)..." autocomplete="off">
+                    <button id="clear-search" class="clear-search-btn" title="Clear search">&times;</button>
+                </div>
+                <div class="tree-header">
+                    <span><i class="fa-solid fa-hard-drive"></i> Macintosh HD (/)</span>
+                    <span id="tree-stats-badge" class="badge">-- dirs</span>
+                </div>
+                <div id="file-tree-container" class="file-tree" tabindex="0" aria-label="Filesystem Tree">
+                    <!-- Dynamic Tree populated by app.js -->
+                </div>
+            </aside>
+
+            <!-- Main Content / Info Panel Area -->
+            <main class="main-content">
+                <!-- Breadcrumb Bar -->
+                <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+                    <div id="breadcrumb-container" class="breadcrumbs">
+                        <!-- Dynamic Breadcrumbs -->
+                    </div>
+                    <div class="path-actions">
+                        <button id="copy-path-btn" class="btn icon-btn" title="Copy Full Path">
+                            <i class="fa-regular fa-copy"></i> Copy Path
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- Information Panel -->
+                <div class="info-panel-scroll">
+                    <div id="info-panel" class="info-panel">
+                        <!-- Default landing state or directory details -->
+                    </div>
+
+                    <!-- Linux vs macOS Comparison View (Hidden by default) -->
+                    <div id="comparison-view" class="comparison-view hidden">
+                        <h2><i class="fa-solid fa-scale-balanced"></i> Linux vs macOS Filesystem Architecture</h2>
+                        <p class="section-desc">While modern macOS inherits its POSIX/Unix foundation from BSD (Darwin), its directory hierarchy and volume management differ significantly from traditional Linux distributions (like Ubuntu, Fedora, or Arch).</p>
+                        
+                        <div class="comparison-table-wrapper">
+                            <table class="comparison-table">
+                               <thead>
+                                   <tr>
+                                       <th>Concept / Path</th>
+                                       <th>macOS (APFS / Darwin)</th>
+                                       <th>Linux (Standard Filesystem Hierarchy)</th>
+                                   </tr>
+                               </thead>
+                               <tbody>
+                                   <tr>
+                                       <td><strong>Root Filesystem</strong></td>
+                                       <td>Read-only cryptographic System volume (<code>/</code>) merged with writable Data volume via APFS firmlinks.</td>
+                                       <td>Single unified writable filesystem tree (ext4, btrfs, xfs).</td>
+                                   </tr>
+                                   <tr>
+                                       <td><strong>User Homes</strong></td>
+                                       <td><code>/Users/username</code> (located on Data volume).</td>
+                                       <td><code>/home/username</code>.</td>
+                                   </tr>
+                                   <tr>
+                                       <td><strong>System Binaries</strong></td>
+                                       <td><code>/System/Library/CoreServices</code>, <code>/bin</code>, <code>/sbin</code>, <code>/usr/bin</code> (System volume).</td>
+                                       <td><code>/bin</code>, <code>/usr/bin</code>, <code>/sbin</code>, <code>/usr/sbin</code>.</td>
+                                   </tr>
+                                   <tr>
+                                       <td><strong>Configuration Files</strong></td>
+                                       <td><code>/Library/Preferences</code>, <code>~/Library/Preferences</code> (plist files) and <code>/private/etc</code>.</td>
+                                       <td><code>/etc</code> (plain text configuration files like <code>/etc/fstab</code>, <code>/etc/passwd</code>).</td>
+                                   </tr>
+                                   <tr>
+                                       <td><strong>Temporary Files</strong></td>
+                                       <td><code>/private/tmp</code>, <code>/private/var/folders</code> (managed by macOS launchd).</td>
+                                       <td><code>/tmp</code>, <code>/var/tmp</code>.</td>
+                                   </tr>
+                                   <tr>
+                                       <td><strong>Volume Management</strong></td>
+                                       <td>APFS (Apple File System) with Containers, Volumes, Snapshots, and Firmlinks.</td>
+                                       <td>LVM, ext4, btrfs, ZFS.</td>
+                                   </tr>
+                               </tbody>
+                            </table>
+                        </div>
+
+                        <div class="architecture-spotlight">
+                            <h3><i class="fa-solid fa-shield-halved"></i> The System & Data Volume Architecture (Signed System Volume - SSV)</h3>
+                            <p>Starting with macOS Catalina and enhanced heavily in modern macOS versions, Apple splits the operating system into two logical volumes within an APFS container:</p>
+                            <ul>
+                                <li><strong>The System Volume (<code>/</code>):</strong> Cryptographically signed and sealed. It is mounted strictly as **read-only** to prevent malware or user error from altering core OS binaries.</li>
+                                <li><strong>The Data Volume (<code>/System/Volumes/Data</code>):</strong> Writable volume where user home directories, installed apps, documents, and system preferences reside.</li>
+                                <li><strong>APFS Firmlinks:</strong> macOS uses firmlinks to transparently bridge the read-only System volume and the writable Data volume. For example, <code>/Users</code>, <code>/Library</code>, and <code>/Applications</code> appear to live at the root <code>/</code> but actually point to directories inside the Data volume.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Glossary Modal -->
+        <div id="glossary-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-book"></i> macOS Filesystem Glossary</h3>
+                    <button id="close-glossary" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body" id="glossary-body">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        /**
+         * macOS Filesystem Tree Data Structure & Metadata Registry
+         * Comprehensive representation of macOS Catalina - Sonoma/Sequoia architecture.
+         */
+        const FILESYSTEM_DATA = {
+            name: "/",
+            path: "/",
+            type: "system",
+            isSymlink: false,
+            symlinkTarget: null,
+            purpose: "The root of the macOS hierarchical directory structure. In modern macOS, this is a cryptographically signed, read-only APFS System Volume merged with the writable Data volume via firmlinks.",
+            contentsSummary: [
+                "System binaries, libraries, and core daemons (/System, /bin, /sbin)",
+                "User home directories and shared files (/Users)",
+                "Application software and global frameworks (/Applications, /Library)",
+                "Mount points and virtual filesystems (/Volumes, /dev, /private)"
+            ],
+            importance: "Acts as the anchor for the entire Unix/BSD operating system namespace.",
+            permissions: "Read-Only (SSV Protected)",
+            linuxEquivalent: "/",
+            examples: [
+                "Root directory mounting Macintosh HD",
+                "Base namespace for all absolute paths"
+            ],
+            children: [
+                {
+                    name: "Applications",
+                    path: "/Applications",
+                    type: "app",
+                    isSymlink: false,
+                    purpose: "Contains user-facing applications installed system-wide. Physically located on the writable Data volume.",
+                    contentsSummary: [
+                        "Safari, Mail, Calendar, Notes, Photos",
+                        "Third-party apps (VS Code, Chrome, Office)",
+                        "Utilities folder containing system repair and config tools"
+                    ],
+                    importance: "Central repository where GUI applications are placed so macOS Launch Services can index and execute them.",
+                    permissions: "Read/Write (Data Volume)",
+                    linuxEquivalent: "/usr/share/applications or /opt",
+                    examples: [
+                        "/Applications/Safari.app",
+                        "/Applications/Utilities/Disk Utility.app"
+                    ],
+                    children: [
+                        {
+                            name: "Utilities",
+                            path: "/Applications/Utilities",
+                            type: "app",
+                            isSymlink: false,
+                            purpose: "Houses advanced system administration and diagnostic utilities built into macOS.",
+                            contentsSummary: ["Disk Utility.app", "Terminal.app", "Activity Monitor.app", "Console.app"],
+                            importance: "Provides administrators and power users quick access to maintenance tools.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/usr/bin (admin tools)",
+                            examples: ["Terminal.app", "Keychain Access.app"],
+                            children: []
+                        }
+                    ]
+                },
+                {
+                    name: "System",
+                    path: "/System",
+                    type: "system",
+                    isSymlink: false,
+                    purpose: "Houses core operating system files, frameworks, and drivers essential for macOS to boot and run. Completely read-only and cryptographically sealed.",
+                    contentsSummary: [
+                        "/System/Library/CoreServices (System core binaries and Finder)",
+                        "/System/Library/Frameworks (System APIs)",
+                        "/System/Library/Extensions (Kernel extensions and drivers)"
+                    ],
+                    importance: "Guarantees system integrity and security through Signed System Volume (SSV) verification.",
+                    permissions: "Read-Only (Sealed)",
+                    linuxEquivalent: "/lib or /usr/lib",
+                    examples: ["System core libraries", "Darwin kernel components"],
+                    children: [
+                        {
+                            name: "Library",
+                            path: "/System/Library",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Contains core OS bundles, system extensions, fonts, and frameworks required by macOS.",
+                            contentsSummary: ["CoreServices", "Frameworks", "Extensions", "Fonts", "Perl", "Python"],
+                            importance: "Provides immutable system-level APIs and services.",
+                            permissions: "Read-Only",
+                            linuxEquivalent: "/usr/lib",
+                            examples: ["CoreServices", "Frameworks"],
+                            children: [
+                                {
+                                    name: "CoreServices",
+                                    path: "/System/Library/CoreServices",
+                                    type: "system",
+                                    isSymlink: false,
+                                    purpose: "Holds fundamental system applications and services that run in the background or define the desktop environment.",
+                                    contentsSummary: ["Finder.app", "Dock.app", "SystemUIServer.app", "RawCamera.bundle"],
+                                    importance: "Without CoreServices, the graphical user interface and fundamental OS loop cannot function.",
+                                    permissions: "Read-Only",
+                                    linuxEquivalent: "/usr/libexec or core daemon binaries",
+                                    examples: ["Finder.app", "Menu Extras"],
+                                    children: []
+                                },
+                                {
+                                    name: "Frameworks",
+                                    path: "/System/Library/Frameworks",
+                                    type: "system",
+                                    isSymlink: false,
+                                    purpose: "Encapsulates shared system libraries and APIs used by macOS applications (Cocoa, CoreGraphics, Foundation).",
+                                    contentsSummary: ["Cocoa.framework", "CoreFoundation.framework", "Security.framework"],
+                                    importance: "Enables dynamic linking of code across Apple's software ecosystem.",
+                                    permissions: "Read-Only",
+                                    linuxEquivalent: "/usr/lib/*.so",
+                                    examples: ["Foundation.framework"],
+                                    children: []
+                                },
+                                {
+                                    name: "Extensions",
+                                    path: "/System/Library/Extensions",
+                                    type: "system",
+                                    isSymlink: false,
+                                    purpose: "Contains kernel extensions (KEXTs) and modern DriverKit extensions that interface with hardware devices.",
+                                    contentsSummary: ["AppleGraphicsControl.kext", "IOUSBHostFamily.kext"],
+                                    importance: "Allows macOS to communicate with hardware controllers, GPUs, and peripherals.",
+                                    permissions: "Read-Only",
+                                    linuxEquivalent: "/lib/modules",
+                                    examples: ["USB drivers", "Graphics acceleration bundles"],
+                                    children: []
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    name: "Library",
+                    path: "/Library",
+                    type: "system",
+                    isSymlink: false,
+                    purpose: "Global repository for application support files, fonts, preference files, daemons, and plugins available to all users on the Mac.",
+                    contentsSummary: [
+                        "Application Support (shared app files)",
+                        "LaunchAgents & LaunchDaemons (system background tasks)",
+                        "Preferences (global system settings)",
+                        "Caches & Logs"
+                    ],
+                    importance: "Centralizes non-OS specific, system-wide resources and background services.",
+                    permissions: "Read/Write (Data Volume)",
+                    linuxEquivalent: "/var/lib or /usr/local/share",
+                    examples: ["Global fonts", "System-wide printer drivers"],
+                    children: [
+                        {
+                            name: "Application Support",
+                            path: "/Library/Application Support",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Stores data files, helper tools, and templates used by installed applications for all users.",
+                            contentsSummary: ["CrashReporter data", "Adobe/Microsoft shared assets", "Plug-ins"],
+                            importance: "Provides shared storage for app state outside of the application bundle.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/var/lib",
+                            examples: ["Application support files"],
+                            children: []
+                        },
+                        {
+                            name: "Caches",
+                            path: "/Library/Caches",
+                            type: "temp",
+                            isSymlink: false,
+                            purpose: "Stores temporary cached data created by system processes and daemons that can be regenerated if needed.",
+                            contentsSummary: ["com.apple.iconservices", "CloudKit caches"],
+                            importance: "Improves system performance by avoiding redundant computation or network downloads.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/var/cache",
+                            examples: ["Icon cache database"],
+                            children: []
+                        },
+                        {
+                            name: "Extensions",
+                            path: "/Library/Extensions",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Holds third-party kernel extensions and system drivers installed outside of the core OS.",
+                            contentsSummary: ["Third-party RAID drivers", "Virtualization network kexts"],
+                            importance: "Allows hardware expansion cards and peripheral devices to integrate with macOS.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/lib/modules/extra",
+                            examples: ["External hardware drivers"],
+                            children: []
+                        },
+                        {
+                            name: "Frameworks",
+                            path: "/Library/Frameworks",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Contains third-party or optional global frameworks available to all users and apps.",
+                            contentsSummary: ["Mono.framework", "Python.framework"],
+                            importance: "Enables shared libraries outside the strict Apple System boundary.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/usr/local/lib",
+                            examples: ["Third-party runtime frameworks"],
+                            children: []
+                        },
+                        {
+                            name: "LaunchAgents",
+                            path: "/Library/LaunchAgents",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Contains plist configuration files for background processes that launch when any user logs in.",
+                            contentsSummary: ["Third-party updater agents", "Menu bar helper daemons"],
+                            importance: "Manages user-session background daemons.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/etc/xdg/autostart",
+                            examples: ["Background update checkers"],
+                            children: []
+                        },
+                        {
+                            name: "LaunchDaemons",
+                            path: "/Library/LaunchDaemons",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Contains plist configuration files for system-wide background daemons managed by launchd that run regardless of user login state.",
+                            contentsSummary: ["Antivirus daemons", "Docker daemon", "Database servers (PostgreSQL)"],
+                            importance: "Runs privileged background services and system daemons.",
+                            permissions: "Read/Write (Protected)",
+                            linuxEquivalent: "/etc/systemd/system",
+                            examples: ["Docker Desktop background service"],
+                            children: []
+                        },
+                        {
+                            name: "Preferences",
+                            path: "/Library/Preferences",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Holds system-wide property list (.plist) preference files affecting all users.",
+                            contentsSummary: ["com.apple.security.plist", "Network configuration plists"],
+                            importance: "Stores machine-wide configuration parameters.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/etc",
+                            examples: ["System configuration plists"],
+                            children: []
+                        },
+                        {
+                            name: "Logs",
+                            path: "/Library/Logs",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Stores system and diagnostic log files generated by background services and applications.",
+                            contentsSummary: ["DiagnosticReports", "DiagnosticMessages", "Microsoft/Adobe logs"],
+                            importance: "Crucial for troubleshooting system errors and app crashes.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/var/log",
+                            examples: ["Diagnostic crash logs"],
+                            children: []
+                        }
+                    ]
+                },
+                {
+                    name: "Users",
+                    path: "/Users",
+                    type: "user",
+                    isSymlink: false,
+                    purpose: "Contains home directories for all local macOS user accounts and the Shared folder.",
+                    contentsSummary: [
+                        "Individual user home folders (~)",
+                        "Shared folder for inter-user file exchange"
+                    ],
+                    importance: "Isolates user data, personal settings, documents, and application preferences per account.",
+                    permissions: "Read/Write (Data Volume)",
+                    linuxEquivalent: "/home",
+                    examples: ["/Users/john", "/Users/Shared"],
+                    children: [
+                        {
+                            name: "Shared",
+                            path: "/Users/Shared",
+                            type: "user",
+                            isSymlink: false,
+                            purpose: "A common directory accessible by all local user accounts on the Mac for sharing files.",
+                            contentsSummary: ["Public drop boxes", "Shared application resources"],
+                            importance: "Enables collaboration across multiple users on the same machine without permission hurdles.",
+                            permissions: "Read/Write (All Users)",
+                            linuxEquivalent: "/srv or /home/shared",
+                            examples: ["Common drop box"],
+                            children: []
+                        },
+                        {
+                            name: "username (Home)",
+                            path: "/Users/username",
+                            type: "user",
+                            isSymlink: false,
+                            purpose: "The personal home directory for the active user account (represented in shell as ~).",
+                            contentsSummary: [
+                                "Desktop, Documents, Downloads, Movies, Music, Pictures",
+                                "Library (user-specific settings and application cache)",
+                                "Public"
+                            ],
+                            importance: "Stores all personal user files, documents, browser data, and custom app preferences.",
+                            permissions: "Read/Write (User Private)",
+                            linuxEquivalent: "/home/username",
+                            examples: ["~/Documents", "~/Downloads", "~/Library"],
+                            children: [
+                                { name: "Desktop", path: "/Users/username/Desktop", type: "user", isSymlink: false, purpose: "Files displayed on the macOS desktop workspace.", contentsSummary: ["Screenshots", "Working files"], importance: "Immediate user workspace.", permissions: "Read/Write", linuxEquivalent: "~/Desktop", examples: ["Screenshots"], children: [] },
+                                { name: "Documents", path: "/Users/username/Documents", type: "user", isSymlink: false, purpose: "Primary location for user-created documents and project files.", contentsSummary: ["Word files", "Code projects", "PDFs"], importance: "Standard storage for personal work.", permissions: "Read/Write", linuxEquivalent: "~/Documents", examples: ["Resumes", "Spreadsheets"], children: [] },
+                                { name: "Downloads", path: "/Users/username/Downloads", type: "user", isSymlink: false, purpose: "Default destination directory for web browsers and file transfer utilities.", contentsSummary: ["Downloaded installers (.dmg)", "ZIP files", "PDFs"], importance: "Temporary holding space for incoming files.", permissions: "Read/Write", linuxEquivalent: "~/Downloads", examples: ["Chrome downloads"], children: [] },
+                                { name: "Movies", path: "/Users/username/Movies", type: "user", isSymlink: false, purpose: "Stores video projects, Final Cut libraries, and media files.", contentsSummary: ["Final Cut Pro events", "Home videos"], importance: "Dedicated space for large video media.", permissions: "Read/Write", linuxEquivalent: "~/Videos", examples: ["Screen recordings"], children: [] },
+                                { name: "Music", path: "/Users/username/Music", type: "user", isSymlink: false, purpose: "Stores Apple Music library, audio recordings, and GarageBand projects.", contentsSummary: ["Music Library.musiclibrary", "Audio Music Apps"], importance: "Dedicated space for audio production and libraries.", permissions: "Read/Write", linuxEquivalent: "~/Music", examples: ["Logic Pro projects"], children: [] },
+                                { name: "Pictures", path: "/Users/username/Pictures", type: "user", isSymlink: false, purpose: "Stores Apple Photos library, RAW images, and photo editing projects.", contentsSummary: ["Photos Library.photoslibrary"], importance: "Dedicated space for photographic libraries.", permissions: "Read/Write", linuxEquivalent: "~/Pictures", examples: ["Photos library"], children: [] },
+                                { name: "Public", path: "/Users/username/Public", type: "user", isSymlink: false, purpose: "Allows local network users or other Mac users to access files placed inside.", contentsSummary: ["Drop Box folder"], importance: "Local file sharing.", permissions: "Read/Write", linuxEquivalent: "~/Public", examples: ["Shared documents"], children: [] },
+                                { name: "Library", path: "/Users/username/Library", type: "user", isSymlink: false, purpose: "Contains user-specific application preferences, caches, application support, and keychain data.", contentsSummary: ["Application Support", "Caches", "Preferences", "Keychains", "Containers"], importance: "Keeps user app configurations isolated to that specific user account.", permissions: "Read/Write", linuxEquivalent: "~/.config or ~/.local", examples: ["~/Library/Preferences/com.apple.finder.plist"], children: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    name: "Volumes",
+                    path: "/Volumes",
+                    type: "system",
+                    isSymlink: false,
+                    purpose: "Mount point directory where external hard drives, USB thumb drives, disk images (.dmg), and network shares are mounted.",
+                    contentsSummary: [
+                        "Macintosh HD (Data)",
+                        "External USB drives",
+                        "Mounted Disk Images (.dmg)"
+                    ],
+                    importance: "Provides a unified directory tree for removable media and secondary partitions.",
+                    permissions: "Read/Write",
+                    linuxEquivalent: "/media or /mnt",
+                    examples: ["/Volumes/ExternalBackup", "/Volumes/Xcode"],
+                    children: []
+                },
+                {
+                    name: "private",
+                    path: "/private",
+                    type: "system",
+                    isSymlink: false,
+                    purpose: "The underlying physical home for core system configuration files, temporary directories, and variable data (/private/etc, /private/tmp, /private/var).",
+                    contentsSummary: [
+                        "/private/etc (system configuration)",
+                        "/private/tmp (temporary files)",
+                        "/private/var (variable logs and daemon state)"
+                    ],
+                    importance: "Houses essential Unix system state directories that are symbolically linked to root (/etc, /tmp, /var).",
+                    permissions: "Protected",
+                    linuxEquivalent: "/etc, /tmp, /var",
+                    examples: ["/private/etc/hosts"],
+                    children: [
+                        {
+                            name: "etc",
+                            path: "/private/etc",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Contains system-wide configuration files (symbolically linked to /etc).",
+                            contentsSummary: ["hosts", "fstab", "sudoers", "ssh/sshd_config"],
+                            importance: "Controls network routing, security policies, and system behavior.",
+                            permissions: "Protected",
+                            linuxEquivalent: "/etc",
+                            examples: ["/etc/hosts (symbolic link to /private/etc/hosts)"],
+                            children: []
+                        },
+                        {
+                            name: "tmp",
+                            path: "/private/tmp",
+                            type: "temp",
+                            isSymlink: false,
+                            purpose: "Temporary directory for holding transient scratch files (symbolically linked to /tmp).",
+                            contentsSummary: ["Installer temp files", "App scratch spaces"],
+                            importance: "Allows applications to write temporary files that get cleared periodically.",
+                            permissions: "Read/Write",
+                            linuxEquivalent: "/tmp",
+                            examples: ["Scratch files"],
+                            children: []
+                        },
+                        {
+                            name: "var",
+                            path: "/private/var",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Stores variable data files including system logs, spool files, and daemon states (symbolically linked to /var).",
+                            contentsSummary: ["log/", "vm/ (virtual memory swap files)", "folders/ (transient app caches)"],
+                            importance: "Crucial for runtime logging and virtual memory paging.",
+                            permissions: "Protected",
+                            linuxEquivalent: "/var",
+                            examples: ["/var/log/system.log"],
+                            children: []
+                        }
+                    ]
+                },
+                {
+                    name: "bin",
+                    path: "/bin",
+                    type: "system",
+                    isSymlink: true,
+                    symlinkTarget: "private/var/vm or usr/bin (Symbolic link pointing to essential command-line binaries)",
+                    purpose: "Symbolic link pointing to essential command-line binaries required for single-user mode and basic system recovery.",
+                    contentsSummary: ["ls", "cp", "mv", "rm", "sh", "bash", "zsh"],
+                    importance: "Provides fundamental POSIX shell utilities available immediately at boot.",
+                    permissions: "Read-Only",
+                    linuxEquivalent: "/bin",
+                    examples: ["/bin/ls", "/bin/zsh"],
+                    children: []
+                },
+                {
+                    name: "sbin",
+                    path: "/sbin",
+                    type: "system",
+                    isSymlink: true,
+                    symlinkTarget: "usr/sbin",
+                    purpose: "Symbolic link pointing to system administrator binary utilities for disk repair, mounting, and network configuration.",
+                    contentsSummary: ["fsck", "reboot", "ping", "ifconfig"],
+                    importance: "Used by root and system daemons for system maintenance.",
+                    permissions: "Read-Only",
+                    linuxEquivalent: "/sbin",
+                    examples: ["/sbin/fsck"],
+                    children: []
+                },
+                {
+                    name: "usr",
+                    path: "/usr",
+                    type: "system",
+                    isSymlink: false,
+                    purpose: "Contains secondary hierarchy for user binaries, libraries, and developer tools.",
+                    contentsSummary: [
+                        "bin (user binaries like python, git, curl)",
+                        "sbin (admin tools)",
+                        "lib (shared libraries)",
+                        "local (locally installed software and Homebrew packages)"
+                    ],
+                    importance: "Houses the vast majority of command-line tools and developer runtimes.",
+                    permissions: "Read-Only (System Volume)",
+                    linuxEquivalent: "/usr",
+                    examples: ["/usr/bin/git", "/usr/local/bin/brew"],
+                    children: [
+                        {
+                            name: "bin",
+                            path: "/usr/bin",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Contains standard user command-line utilities and programming language runtimes.",
+                            contentsSummary: ["git", "curl", "python3", "swift", "gcc", "ruby"],
+                            importance: "Core toolkit for software developers and system administrators.",
+                            permissions: "Read-Only",
+                            linuxEquivalent: "/usr/bin",
+                            examples: ["/usr/bin/git"],
+                            children: []
+                        },
+                        {
+                            name: "lib",
+                            path: "/usr/lib",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Stores shared library files and object code modules required by /usr/bin utilities.",
+                            contentsSummary: ["libSystem.B.dylib", "python dynamic libraries"],
+                            importance: "Provides shared compiled code for command-line tools.",
+                            permissions: "Read-Only",
+                            linuxEquivalent: "/usr/lib",
+                            examples: ["libSystem.B.dylib"],
+                            children: []
+                        },
+                        {
+                            name: "local",
+                            path: "/usr/local",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Traditional directory for software installed locally on this machine (frequently used by Homebrew package manager).",
+                            contentsSummary: ["Homebrew prefix (/usr/local/Cellar)", "Node.js", "Custom binary scripts"],
+                            importance: "Allows developers to install command-line tools without altering the read-only /usr system volume.",
+                            permissions: "Read/Write (Data Volume)",
+                            linuxEquivalent: "/usr/local",
+                            examples: ["/usr/local/bin/brew"],
+                            children: []
+                        },
+                        {
+                            name: "sbin",
+                            path: "/usr/sbin",
+                            type: "system",
+                            isSymlink: false,
+                            purpose: "Contains non-essential system administration binaries.",
+                            contentsSummary: ["httpd", "tcpdump", "cron"],
+                            importance: "System management utilities for network and server administration.",
+                            permissions: "Read-Only",
+                            linuxEquivalent: "/usr/sbin",
+                            examples: ["tcpdump"],
+                            children: []
+                        }
+                    ]
+                },
+                {
+                    name: "etc",
+                    path: "/etc",
+                    type: "symlink",
+                    isSymlink: true,
+                    symlinkTarget: "private/etc",
+                    purpose: "Symbolic link pointing to /private/etc, housing system configuration files.",
+                    contentsSummary: ["hosts", "resolv.conf", "profile"],
+                    importance: "Ensures compatibility with traditional Unix tools expecting configuration files at /etc.",
+                    permissions: "Protected (Symlink)",
+                    linuxEquivalent: "/etc",
+                    examples: ["/etc/hosts -> private/etc/hosts"],
+                    children: []
+                },
+                {
+                    name: "tmp",
+                    path: "/tmp",
+                    type: "symlink",
+                    isSymlink: true,
+                    symlinkTarget: "private/tmp",
+                    purpose: "Symbolic link pointing to /private/tmp, used for temporary scratch files.",
+                    contentsSummary: ["Temporary sockets", "App cache files"],
+                    importance: "Provides standard Unix path for temporary file creation.",
+                    permissions: "Read/Write (Symlink)",
+                    linuxEquivalent: "/tmp",
+                    examples: ["/tmp -> private/tmp"],
+                    children: []
+                },
+                {
+                    name: "var",
+                    path: "/var",
+                    type: "symlink",
+                    isSymlink: true,
+                    symlinkTarget: "private/var",
+                    purpose: "Symbolic link pointing to /private/var, storing variable logs and runtime state.",
+                    contentsSummary: ["log", "vm", "spool"],
+                    importance: "Provides standard Unix path for variable system data.",
+                    permissions: "Protected (Symlink)",
+                    linuxEquivalent: "/var",
+                    examples: ["/var -> private/var"],
+                    children: []
+                },
+                {
+                    name: "dev",
+                    path: "/dev",
+                    type: "system",
+                    isSymlink: false,
+                    purpose: "Virtual filesystem containing device nodes and peripheral interfaces provided by the Darwin kernel.",
+                    contentsSummary: ["null", "zero", "urandom", "disk0", "tty"],
+                    importance: "Allows user-space programs to interact directly with hardware devices and pseudo-terminals.",
+                    permissions: "Kernel Managed",
+                    linuxEquivalent: "/dev",
+                    examples: ["/dev/null", "/dev/urandom"],
+                    children: []
+                }
+            ]
+        };
+
+        const GLOSSARY_TERMS = [
+            { term: "APFS (Apple File System)", def: "The default proprietary file system for macOS, optimized for Flash/SSD storage, featuring strong encryption, copy-on-write cloning, snapshots, and resizing." },
+            { term: "Signed System Volume (SSV)", def: "A security architecture introduced in macOS Catalina/Big Sur where the core OS system volume is cryptographically signed and mounted strictly as read-only." },
+            { term: "Firmlink", def: "A specialized bidirectional symbolic link implemented in APFS that allows directories across the read-only System volume and writable Data volume to appear seamlessly integrated at root (/)." },
+            { term: "LaunchAgents / LaunchDaemons", def: "Background task management mechanisms managed by `launchd`. Agents run within a user GUI session, while Daemons run system-wide in the background regardless of user login." },
+            { term: "Plist (.plist)", def: "Property List file format used by macOS to store user preferences, application settings, and daemon configurations in XML or binary format." },
+            { term: "Homebrew", def: "The most popular package manager for macOS, conventionally installed in /usr/local (Intel) or /opt/homebrew (Apple Silicon)." },
+            { term: "Darwin", def: "The open-source Unix core operating system kernel underlying macOS, combining Mach microkernel components with BSD/FreeBSD networking and system utilities." }
+        ];
+
+        /**
+         * Search and Auto-Expand Module
+         */
+        class FilesystemSearch {
+            constructor(rootData, onMatchCallback) {
+                this.rootData = rootData;
+                this.onMatchCallback = onMatchCallback;
+                this.searchIndex = [];
+                this.buildIndex(this.rootData);
+            }
+
+            buildIndex(node, parent = null) {
+                const item = {
+                    name: node.name,
+                    path: node.path,
+                    purpose: node.purpose,
+                    type: node.type,
+                    nodeRef: node,
+                    parent: parent
+                };
+                this.searchIndex.push(item);
+
+                if (node.children && node.children.length > 0) {
+                    node.children.forEach(child => {
+                        this.buildIndex(child, item);
+                    });
+                }
+            }
+
+            search(query) {
+                if (!query || query.trim() === "") {
+                    return { matches: [], matchingPaths: new Set() };
+                }
+
+                const q = query.toLowerCase().trim();
+                const matches = [];
+                const matchingPaths = new Set();
+
+                this.searchIndex.forEach(item => {
+                    if (item.name.toLowerCase().includes(q) || item.path.toLowerCase().includes(q)) {
+                        matches.push(item);
+                        matchingPaths.add(item.path);
+
+                        let curr = item.parent;
+                        while (curr) {
+                            matchingPaths.add(curr.path);
+                            curr = curr.parent;
+                        }
+                    }
+                });
+
+                return { matches, matchingPaths };
+            }
+        }
+
+        /**
+         * Main Application Logic & UI Controller
+         */
+        document.addEventListener("DOMContentLoaded", () => {
+            let currentNode = FILESYSTEM_DATA;
+            let selectedPath = "/";
+            const expandedPaths = new Set(["/", "/Applications", "/System", "/Library", "/Users", "/private", "/usr"]);
+
+            const fileTreeContainer = document.getElementById("file-tree-container");
+            const infoPanel = document.getElementById("info-panel");
+            const breadcrumbContainer = document.getElementById("breadcrumb-container");
+            const searchInput = document.getElementById("dir-search-input");
+            const clearSearchBtn = document.getElementById("clear-search");
+            const treeStatsBadge = document.getElementById("tree-stats-badge");
+            const copyPathBtn = document.getElementById("copy-path-btn");
+            const resetRootBtn = document.getElementById("reset-root-btn");
+            const expandAllBtn = document.getElementById("expand-all-btn");
+            const collapseAllBtn = document.getElementById("collapse-all-btn");
+            const compareModeBtn = document.getElementById("compare-mode-btn");
+            const comparisonView = document.getElementById("comparison-view");
+            const glossaryBtn = document.getElementById("glossary-btn");
+            const glossaryModal = document.getElementById("glossary-modal");
+            const closeGlossaryBtn = document.getElementById("close-glossary");
+            const glossaryBody = document.getElementById("glossary-body");
+
+            const searchEngine = new FilesystemSearch(FILESYSTEM_DATA);
+
+            let totalDirCount = 0;
+            function countDirs(node) {
+                totalDirCount++;
+                if (node.children) {
+                    node.children.forEach(countDirs);
+                }
+            }
+            countDirs(FILESYSTEM_DATA);
+            treeStatsBadge.textContent = `${totalDirCount} directories`;
+
+            function renderTree(node = FILESYSTEM_DATA, container = fileTreeContainer, matchingPaths = null) {
+                container.innerHTML = "";
+                renderNodeRecursive(node, container, matchingPaths);
+            }
+
+            function renderNodeRecursive(node, parentElement, matchingPaths) {
+                const hasChildren = node.children && node.children.length > 0;
+                const isExpanded = expandedPaths.has(node.path);
+                const isSelected = selectedPath === node.path;
+                const isSearchMatch = matchingPaths && matchingPaths.has(node.path);
+
+                const nodeWrapper = document.createElement("div");
+                nodeWrapper.className = "tree-node";
+
+                const row = document.createElement("div");
+                row.className = `tree-row ${isSelected ? "selected" : ""} ${isSearchMatch ? "search-match" : ""}`;
+                row.dataset.path = node.path;
+
+                const toggle = document.createElement("span");
+                toggle.className = `tree-toggle ${hasChildren ? (isExpanded ? "expanded" : "") : "empty"}`;
+                if (hasChildren) {
+                    toggle.innerHTML = `<i class="fa-solid fa-chevron-right"></i>`;
+                }
+                row.appendChild(toggle);
+
+                const icon = document.createElement("span");
+                icon.className = "folder-icon";
+                if (node.isSymlink) {
+                    icon.innerHTML = `<i class="fa-solid fa-link" style="color: var(--accent-yellow);"></i>`;
+                } else if (node.type === "user") {
+                    icon.innerHTML = `<i class="fa-solid fa-folder-user" style="color: var(--accent-green);"></i>`;
+                } else if (node.type === "app") {
+                    icon.innerHTML = `<i class="fa-solid fa-folder-open" style="color: var(--accent-blue);"></i>`;
+                } else {
+                    icon.innerHTML = `<i class="fa-solid fa-folder"></i>`;
+                }
+                row.appendChild(icon);
+
+                const label = document.createElement("span");
+                label.className = "tree-label";
+                label.textContent = node.name;
+                row.appendChild(label);
+
+                nodeWrapper.appendChild(row);
+
+                if (hasChildren) {
+                    const childrenContainer = document.createElement("div");
+                    childrenContainer.className = `tree-children ${isExpanded ? "expanded" : ""}`;
+                    
+                    node.children.forEach(child => {
+                        renderNodeRecursive(child, childrenContainer, matchingPaths);
+                    });
+                    nodeWrapper.appendChild(childrenContainer);
+
+                    toggle.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        toggleNodeExpansion(node.path);
+                    });
+                }
+
+                row.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    selectedPath = node.path;
+                    currentNode = node;
+                    
+                    if (hasChildren && !expandedPaths.has(node.path)) {
+                        expandedPaths.add(node.path);
+                    }
+                    
+                    comparisonView.classList.add("hidden");
+                    infoPanel.classList.remove("hidden");
+
+                    renderTree(FILESYSTEM_DATA, fileTreeContainer, currentMatchingPaths);
+                    renderInfoPanel(node);
+                    renderBreadcrumbs(node.path);
+                });
+
+                parentElement.appendChild(nodeWrapper);
+            }
+
+            function toggleNodeExpansion(path) {
+                if (expandedPaths.has(path)) {
+                    expandedPaths.delete(path);
+                } else {
+                    expandedPaths.add(path);
+                }
+                renderTree(FILESYSTEM_DATA, fileTreeContainer, currentMatchingPaths);
+            }
+
+            function renderInfoPanel(node) {
+                let tagClass = "system";
+                if (node.type === "user") tagClass = "user";
+                if (node.type === "app") tagClass = "app";
+                if (node.type === "temp") tagClass = "temp";
+                if (node.isSymlink) tagClass = "symlink";
+
+                const tagText = node.isSymlink ? "Symbolic Link" : node.type.toUpperCase() + " DIRECTORY";
+
+                let contentsHtml = node.contentsSummary.map(c => `<li><i class="fa-solid fa-angle-right"></i> ${c}</li>`).join("");
+                let examplesHtml = node.examples.map(ex => `<li><i class="fa-solid fa-terminal"></i> ${ex}</li>`).join("");
+
+                infoPanel.innerHTML = `
+                    <div class="dir-header-card">
+                        <div class="dir-badge-group">
+                            <span class="tag ${tagClass}">${tagText}</span>
+                            ${node.isSymlink ? '<span class="tag symlink">Symlink</span>' : ''}
+                        </div>
+                        <h1 class="dir-title">${node.name}</h1>
+                        <div class="dir-path-string"><i class="fa-solid fa-location-dot"></i> ${node.path}</div>
+                        <p class="dir-purpose"><strong>Purpose:</strong> ${node.purpose}</p>
+                        ${node.symlinkTarget ? `<p style="margin-top: 10px; color: var(--accent-yellow); font-family: var(--font-mono); font-size: 12px;"><i class="fa-solid fa-arrow-turn-down"></i> Points to: ${node.symlinkTarget}</p>` : ""}
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h3><i class="fa-solid fa-box-archive"></i> Main Contents</h3>
+                            <ul>${contentsHtml}</ul>
+                        </div>
+                        <div class="info-card">
+                            <h3><i class="fa-solid fa-lightbulb"></i> Real-World Examples</h3>
+                            <ul>${examplesHtml}</ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card" style="margin-bottom: 24px;">
+                        <h3><i class="fa-solid fa-shield-cat"></i> System Importance & Permissions</h3>
+                        <div class="meta-key-value">
+                            <span class="meta-key">Importance to macOS</span>
+                            <span class="meta-val">${node.importance}</span>
+                        </div>
+                        <div class="meta-key-value">
+                            <span class="meta-key">Access Permissions</span>
+                            <span class="meta-val">${node.permissions}</span>
+                        </div>
+                        <div class="meta-key-value">
+                            <span class="meta-key">Linux Equivalent</span>
+                            <span class="meta-val">${node.linuxEquivalent}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderBreadcrumbs(path) {
+                breadcrumbContainer.innerHTML = "";
+                const parts = path.split("/").filter(Boolean);
+                
+                const rootItem = document.createElement("span");
+                rootItem.className = `breadcrumb-item ${path === "/" ? "current" : ""}`;
+                rootItem.textContent = "/";
+                rootItem.addEventListener("click", () => {
+                    selectNodeByPath("/");
+                });
+                breadcrumbContainer.appendChild(rootItem);
+
+                let currentBuildPath = "";
+                parts.forEach((part, index) => {
+                    currentBuildPath += "/" + part;
+                    const isLast = currentBuildPath === path;
+
+                    const sep = document.createElement("span");
+                    sep.className = "breadcrumb-sep";
+                    sep.textContent = "/";
+                    breadcrumbContainer.appendChild(sep);
+
+                    const item = document.createElement("span");
+                    item.className = `breadcrumb-item ${isLast ? "current" : ""}`;
+                    item.textContent = part;
+                    const targetPath = currentBuildPath;
+                    item.addEventListener("click", () => {
+                        selectNodeByPath(targetPath);
+                    });
+                    breadcrumbContainer.appendChild(item);
+                });
+            }
+
+            function findNodeByPath(node, path) {
+                if (node.path === path) return node;
+                if (node.children) {
+                    for (let child of node.children) {
+                        const found = findNodeByPath(child, path);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            }
+
+            function selectNodeByPath(path) {
+                const node = findNodeByPath(FILESYSTEM_DATA, path);
+                if (node) {
+                    selectedPath = node.path;
+                    currentNode = node;
+                    comparisonView.classList.add("hidden");
+                    infoPanel.classList.remove("hidden");
+                    
+                    let parts = path.split("/").filter(Boolean);
+                    let build = "";
+                    parts.forEach(p => {
+                        build += "/" + p;
+                        expandedPaths.add(build);
+                    });
+
+                    renderTree(FILESYSTEM_DATA, fileTreeContainer, currentMatchingPaths);
+                    renderInfoPanel(node);
+                    renderBreadcrumbs(node.path);
+                }
+            }
+
+            let currentMatchingPaths = null;
+            searchInput.addEventListener("input", (e) => {
+                const query = e.target.value;
+                if (query.trim() !== "") {
+                    clearSearchBtn.style.display = "block";
+                    const result = searchEngine.search(query);
+                    currentMatchingPaths = result.matchingPaths;
+                    
+                    result.matchingPaths.forEach(p => expandedPaths.add(p));
+                    renderTree(FILESYSTEM_DATA, fileTreeContainer, currentMatchingPaths);
+                } else {
+                    clearSearchBtn.style.display = "none";
+                    currentMatchingPaths = null;
+                    renderTree(FILESYSTEM_DATA, fileTreeContainer, null);
+                }
+            });
+
+            clearSearchBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                clearSearchBtn.style.display = "none";
+                currentMatchingPaths = null;
+                renderTree(FILESYSTEM_DATA, fileTreeContainer, null);
+            });
+
+            resetRootBtn.addEventListener("click", () => {
+                selectNodeByPath("/");
+            });
+
+            expandAllBtn.addEventListener("click", () => {
+                function addAll(node) {
+                    expandedPaths.add(node.path);
+                    if (node.children) node.children.forEach(addAll);
+                }
+                addAll(FILESYSTEM_DATA);
+                renderTree(FILESYSTEM_DATA, fileTreeContainer, currentMatchingPaths);
+            });
+
+            collapseAllBtn.addEventListener("click", () => {
+                expandedPaths.clear();
+                expandedPaths.add("/");
+                renderTree(FILESYSTEM_DATA, fileTreeContainer, currentMatchingPaths);
+            });
+
+            copyPathBtn.addEventListener("click", () => {
+                navigator.clipboard.writeText(currentNode.path).then(() => {
+                    const originalText = copyPathBtn.innerHTML;
+                    copyPathBtn.innerHTML = `<i class="fa-solid fa-check"></i> Copied!`;
+                    setTimeout(() => {
+                        copyPathBtn.innerHTML = originalText;
+                    }, 2000);
+                });
+            });
+
+            compareModeBtn.addEventListener("click", () => {
+                const isHidden = comparisonView.classList.contains("hidden");
+                if (isHidden) {
+                    infoPanel.classList.add("hidden");
+                    comparisonView.classList.remove("hidden");
+                    compareModeBtn.classList.add("primary");
+                } else {
+                    comparisonView.classList.add("hidden");
+                    infoPanel.classList.remove("hidden");
+                    compareModeBtn.classList.remove("primary");
+                }
+            });
+
+            glossaryBtn.addEventListener("click", () => {
+                renderGlossary();
+                glossaryModal.classList.remove("hidden");
+            });
+
+            closeGlossaryBtn.addEventListener("click", () => {
+                glossaryModal.classList.add("hidden");
+            });
+
+            window.addEventListener("click", (e) => {
+                if (e.target === glossaryModal) {
+                    glossaryModal.classList.add("hidden");
+                }
+            });
+
+            function renderGlossary() {
+                glossaryBody.innerHTML = GLOSSARY_TERMS.map(item => `
+                    <div class="glossary-item">
+                        <div class="glossary-term">${item.term}</div>
+                        <div class="glossary-def">${item.def}</div>
+                    </div>
+                `).join("");
+            }
+
+            renderTree();
+            renderInfoPanel(FILESYSTEM_DATA);
+            renderBreadcrumbs("/");
+        });
+    </script>
+</body>
+</html>

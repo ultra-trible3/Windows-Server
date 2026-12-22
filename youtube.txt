@@ -1,0 +1,444 @@
+kurzgestact
+https://roots4solutions.com/our-services/
+https://www.youtube.com/shorts/25IEpnLs3jE
+https://1drv.ms/u/c/8ee25c20de84b253/IQB3Txj0Bo6CQonmX5aRsxSWAfWgvSbpZMIBqOSyhHFB94A?e=lqWzTR
+https://1drv.ms/f/c/8ee25c20de84b253/IgAJJ7-YIoMDS5n3YaCtoVfkAafyEo47ex60aei2XUP16aw?e=TbxePw
+
+esp-c3
+coreless motor *4 
+4*mosfet 
+litium bateery 
+mpu6050
+
+
+
+Dancing LEDs 🔵🟡🟢🔴 #arduino #art #esp8266
+Diy Radar System 📡 using Ultrasonic Sensor #diy #sound #servomotor
+Light Voice Control 🔴🔊🎤 #shorts
+7 Segment Counter ⏳️ #shorts
+Fire Alarm System 🔥🚨 #shorts
+Motion Detection System 🚷🚷🙅‍♂️ #pir #arduino #buzz #security #shorts
+Traffic Light🚦Control #traffic #trafficlight #car #cars #shorts
+Soil Moisture Sensor 🪴💧💦 #shorts
+Speed Test Challenge 🐢🖊✏️🚕 #speedtest #arduino #challenge  #shorts
+RGB Light Control 🟣🔴🟢🔵🟡 #rgb #rgblights #shorts
+Diy Radar System 📡 using Ultrasonic Sensor #diy #sound #servomotor
+El Clásico FINAL 🔴🔵 🆚️ ⚪️⚪️ #2026 #barcelona #realmadrid #final
+Diy Distance System wit Ultrasonic Sensor #arduino #sensor #craft #diy #shorts
+
+
+
+
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <math.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET -1
+
+Adafruit_SSD1306 display(
+  SCREEN_WIDTH,
+  SCREEN_HEIGHT,
+  &Wire,
+  OLED_RESET
+);
+
+enum Mood {
+  HAPPY,
+  LOVE,
+  SLEEPY,
+  SURPRISED,
+  NORMAL
+};
+
+Mood mood = HAPPY;
+
+// Eye positions
+float pupilX = 0;
+float pupilY = 0;
+
+float targetX = 0;
+float targetY = 0;
+
+// Eye movement speed
+float smoothSpeed = 0.10;
+
+bool blinking = false;
+
+unsigned long lastBlink = 0;
+unsigned long lastMove = 0;
+unsigned long lastMood = 0;
+
+unsigned long blinkInterval = 3000;
+
+int blinkDuration = 140;
+int moodDuration = 4000;
+
+// ========================
+// SMOOTH EYE MOVEMENT
+// ========================
+
+void updateEyes() {
+
+  pupilX += (targetX - pupilX) * smoothSpeed;
+  pupilY += (targetY - pupilY) * smoothSpeed;
+
+}
+
+// ========================
+// SUPER CUTE EYE
+// ========================
+
+void drawEye(int x, int y) {
+
+  if (blinking) {
+
+    display.drawLine(
+      x - 12, y,
+      x + 12, y,
+      WHITE
+    );
+
+    display.drawLine(
+      x - 9, y + 2,
+      x + 9, y + 2,
+      WHITE
+    );
+
+    return;
+  }
+
+  // Cute oval eye
+  display.fillRoundRect(
+    x - 14, y - 15,
+    28, 30,
+    12, WHITE
+  );
+
+  // Big black pupil
+  int px = x + (int)pupilX;
+  int py = y + (int)pupilY;
+
+  display.fillCircle(
+    px, py,
+    8,
+    BLACK
+  );
+
+  // Main eye shine
+  display.fillCircle(
+    px - 3,
+    py - 4,
+    3,
+    WHITE
+  );
+
+  // Small eye shine
+  display.fillCircle(
+    px + 4,
+    py + 3,
+    1,
+    WHITE
+  );
+
+}
+
+// ========================
+// HEART EYES
+// ========================
+
+void drawHeart(int x, int y) {
+
+  display.fillCircle(x - 4, y, 4, WHITE);
+  display.fillCircle(x + 4, y, 4, WHITE);
+
+  display.fillTriangle(
+    x - 8, y + 1,
+    x + 8, y + 1,
+    x, y + 12,
+    WHITE
+  );
+
+}
+
+// ========================
+// CUTE CHEEKS
+// ========================
+
+void drawCheeks() {
+
+  display.drawLine(18, 39, 25, 39, WHITE);
+  display.drawLine(103, 39, 110, 39, WHITE);
+
+}
+
+// ========================
+// MOUTH
+// ========================
+
+void drawMouth() {
+
+  switch (mood) {
+
+    case HAPPY:
+    case LOVE:
+
+      display.drawLine(55, 49, 60, 53, WHITE);
+      display.drawLine(60, 53, 64, 54, WHITE);
+      display.drawLine(64, 54, 68, 53, WHITE);
+      display.drawLine(68, 53, 73, 49, WHITE);
+
+      break;
+
+    case SURPRISED:
+
+      display.drawCircle(64, 51, 5, WHITE);
+
+      break;
+
+    case SLEEPY:
+
+      display.drawLine(59, 52, 69, 52, WHITE);
+
+      break;
+
+    case NORMAL:
+
+      display.drawLine(58, 52, 70, 52, WHITE);
+
+      break;
+
+  }
+
+}
+
+// ========================
+// DRAW FACE
+// ========================
+
+void drawRobot() {
+
+  display.clearDisplay();
+
+  // Antenna
+  display.drawLine(64, 3, 64, 10, WHITE);
+  display.fillCircle(64, 2, 2, WHITE);
+
+  // Eyes
+  if (mood == LOVE) {
+
+    drawHeart(42, 27);
+    drawHeart(86, 27);
+
+  }
+
+  else if (mood == SLEEPY) {
+
+    display.drawLine(29, 29, 55, 29, WHITE);
+    display.drawLine(73, 29, 99, 29, WHITE);
+
+    display.setTextSize(1);
+    display.setCursor(91, 9);
+    display.print("Zzz");
+
+  }
+
+  else if (mood == SURPRISED) {
+
+    if (blinking) {
+
+      display.drawLine(29, 29, 55, 29, WHITE);
+      display.drawLine(73, 29, 99, 29, WHITE);
+
+    }
+
+    else {
+
+      display.drawCircle(42, 27, 14, WHITE);
+      display.drawCircle(86, 27, 14, WHITE);
+
+      display.fillCircle(42, 27, 7, WHITE);
+      display.fillCircle(86, 27, 7, WHITE);
+
+    }
+
+  }
+
+  else {
+
+    drawEye(42, 27);
+    drawEye(86, 27);
+
+  }
+
+  // Cheeks
+  if (mood == HAPPY || mood == LOVE) {
+    drawCheeks();
+  }
+
+  drawMouth();
+
+  display.display();
+
+}
+
+// ========================
+// NEW LOOK DIRECTION
+// ========================
+
+void chooseEyeDirection() {
+
+  int direction = random(0, 8);
+
+  switch (direction) {
+
+    case 0:
+      targetX = -5;
+      targetY = 0;
+      break;
+
+    case 1:
+      targetX = 5;
+      targetY = 0;
+      break;
+
+    case 2:
+      targetX = 0;
+      targetY = -3;
+      break;
+
+    case 3:
+      targetX = 0;
+      targetY = 3;
+      break;
+
+    case 4:
+      targetX = -4;
+      targetY = -2;
+      break;
+
+    case 5:
+      targetX = 4;
+      targetY = -2;
+      break;
+
+    default:
+      targetX = 0;
+      targetY = 0;
+      break;
+
+  }
+
+}
+
+// ========================
+// CHANGE MOOD
+// ========================
+
+void changeMood() {
+
+  mood = (Mood)random(0, 5);
+
+  moodDuration = random(3500, 6000);
+
+  lastMood = millis();
+
+}
+
+// ========================
+// SETUP
+// ========================
+
+void setup() {
+
+  Serial.begin(9600);
+
+  if (!display.begin(
+    SSD1306_SWITCHCAPVCC,
+    0x3C
+  )) {
+
+    while (true);
+
+  }
+
+  randomSeed(analogRead(A0));
+
+  display.clearDisplay();
+  display.display();
+
+  mood = HAPPY;
+
+  drawRobot();
+
+  lastBlink = millis();
+  lastMove = millis();
+  lastMood = millis();
+
+}
+
+// ========================
+// MAIN LOOP
+// ========================
+
+void loop() {
+
+  unsigned long now = millis();
+
+  // Smooth movement update
+  updateEyes();
+
+  // Blinking
+  if (!blinking &&
+      now - lastBlink > blinkInterval) {
+
+    blinking = true;
+    lastBlink = now;
+
+    drawRobot();
+
+  }
+
+  if (blinking &&
+      now - lastBlink > blinkDuration) {
+
+    blinking = false;
+
+    blinkInterval = random(2500, 5000);
+
+    drawRobot();
+
+  }
+
+  // Smooth look around
+  if (now - lastMove > 1800) {
+
+    chooseEyeDirection();
+
+    lastMove = now;
+
+  }
+
+  // Change expressions
+  if (now - lastMood > moodDuration) {
+
+    changeMood();
+
+    drawRobot();
+
+  }
+
+  // Refresh animation
+  static unsigned long lastFrame = 0;
+
+  if (now - lastFrame >= 25) {
+
+    lastFrame = now;
+
+    drawRobot();
+
+  }
+
+}

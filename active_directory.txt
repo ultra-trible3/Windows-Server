@@ -1,0 +1,32 @@
+Active Directory Domain Services (ADDS)
+Active Directory : It is a system from Microsoft that allows you to manage all users and devices on a company network from a single, central location.
+
+Imagine you have a company with:
+
+- 100 employees.
+- 100 computers.
+- 5 different departments.
+- A collection of servers and printers.
+
+Instead of creating a user account on each device individually, you use Active Directory to manage everything centrally.
+
+What does Active Directory do ?
+
+1 - User Management: Creating and managing employee accounts.
+2 - Authentication: Verifying user identity and passwords during login.
+3 - Group Management: Organizing users into groups based on departments or permissions.
+4 - Group Policy (GPO): Enforcing policies on company devices—for example, restricting the use of USB drives or controlling Windows settings.
+5 - Access Control: Defining who can access specific files, folders, or resources.
+6 - Computer Management: Joining computers to the domain and managing them centrally.
+
+
+Core Active Directory Components
+- Domain Controller (DC) : The server that hosts Active Directory and controls logins and domain management.
+- Active Directory Users and Computers : A tool for managing users, groups, and computers.
+- Group Policy (GPO) : A tool for managing user and device settings. 
+
+
+Add roles and features
+- Role based or feature based installation 
+- select server 
+- Active Directory Domain Service 

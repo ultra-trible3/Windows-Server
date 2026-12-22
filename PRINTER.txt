@@ -1,0 +1,11 @@
+Mercusys  10/100 Mbps Desktop switch model : MS105
+
+Automatic Printing: بمجرد حفظ الأوردر، الطباعة تبدأ تلقائياً.
+
+Sequential Queue: كل عملية طباعة تستنى انتهاء السابقة.
+
+Independent Templates: كل طابعة تستقبل التصميم الخاص بيها.
+
+Retry Mechanism: لو طابعة فصلت، النظام يحاول تاني بدون ضياع الأوردر.
+
+Duplicate Protection: يمنع طباعة نفس الفاتورة مرتين بسبب إعادة المحاولة

@@ -1,0 +1,55 @@
+
+Windows Server revision LAB
+
+1. Create a domain environment with domain name (rev.local).
+   Computer name: PDC
+   IP Address: 192.168.1.2
+
+2. Create separate OU for each department (HR, Sales, IT).
+
+3. Create any number of users in each department.
+
+4. Create separate groups for each department and add users to the department group.
+
+5. Join Windows 10 machine with computer name (HRPC01).
+
+6. Add domain group IT-Group as a Local Administrator.
+
+7. Remove properties from This PC context menu.
+
+8. Disable Command Line and Control Panel for HR, Sales.
+
+9. Disable External Storage for HR Users and exclude (IT-Group).
+
+10. Configure password policy:
+    - Must change every 60 days.
+    - Minimum length 6 digits.
+    - Complex password.
+    - Remember last 3 passwords.
+
+11. Force account lockout for 30 minutes after entering wrong password 5 times.
+
+12. Create HR URL for all HR Users on their desktop (hrapp.rev.local).
+
+13. Create DHCP with scope:
+    Start: 192.168.1.40
+    End: 192.168.1.230 /24
+    Exclude range: 192.168.1.80 to 192.168.1.85.
+
+14. Reserve IP 192.168.1.200 for the Windows client machine.
+
+15. Using DNS create load balancing for (www.rev.local) on two IP addresses:
+    192.168.1.8
+    192.168.1.9
+
+16. Create a MAP drive for all users with name (Public) with Create, Edit, Delete permissions for all users with disk quota 2 GB.
+
+17. Create shared folder for HR department:
+    Shared name: HR
+    HR-Group can create and edit but can't delete.
+
+18. Create a MAP network drive for HR department users using the previous shared folder with drive letter (H:).
+
+19. Users can't add any media or executable files.
+
+Good Luck!

@@ -1,0 +1,583 @@
+https://drive.google.com/drive/folders/1K4zDWs1tsFTUJg9r5CO1culLP9szaYdZ?trk=public_post_comment-text
+https://drive.google.com/drive/folders/16OeA2EXrrccQgztWSQO7nNsKGY42Ga7c?trk=public_post_comment-text
+https://drive.google.com/drive/folders/1s4wQr5F-_5LDvEmVyq2IhWePvPi5bQtr?trk=public_post_comment-text
+-----------------------------------------------------------------------------------------------------------
+docker pull ubuntu:24.04
+docker run --rm -it --name ubuntu-bash -e TERM=xterm-256color ubuntu:24.04 bash
+apt update
+apt install -y bash-completion
+sed -i 's/^#force_color_prompt=yes/force_color_prompt=yes/' /root/.bashrc 
+source /root/.bashrc
+ls --color=auto
+feature/web-portal
+------------------------------------------------------------------------------------------------------------
+- Windows subsystem for Linux 
+- Hyper Visor (Hyper-V)
+- Virtual Machine Platform 
+- Windows Sandbox
+- Windows Hypervisor Platform
+------------------------------------------------------------------------------------------------------------
+/etc/passwd 
+ - loginame : x : uid : gid : comment : home_directory : login_shell  x => stored in /etc/shadow
+  
+    * x is kept because of the back word compatibility 
+    * user should be member at least in one groub (private groub with my name)
+    * types of shells [sh,ksh,bash]
+
+
+/etc/shadow 
+ - username:encrypted passwd : last changed : min : max : warn : inactive : expire : future-use (track number of wrong passwd)
+
+
+/etc/group 
+ - groupname:x:gid:comma-separated list of members 
+
+/etc/gshadow  -> the same format as /etc/group 
+
+
+#  user 
+ - useradd
+ - usermod
+ - userdel 
+ - userdel -r ==> delete user with it's directory
+ - passwd uname
+ - chage 
+
+# group 
+ - groupadd 
+ - groupmod 
+ - groupdel 
+ - gpasswd
+ - find / -nogroup
+
+if i need to show the groups that is i member in it => groups 
+
+
+file permissions 
+[🔻rwerwerwe] [to of file owner][to members groupoffile][to others]
+🔻 - file , d directory 
+meta characters (reqular expression)
+ 🔻 *  ==> 0 or more characters 
+    - f* start with f and then number of characters
+    - *3 charactets end with 3 
+ 
+ 🔻 ? ==>  single character 
+
+ 🔻[] ==> represent range of characters 
+    - [a-f]* start with a or ...or f 
+    - [pf]*  start with p or f 
+[a-zA-Z]*
+
+
+change group of file 
+chown Change Owner : تغيير مالك الملف أو الـ Group  ==> chown :rpcuser file1 , chown root file ==>owner
+
+as a root user ==> chown owner:group filename
+
+chmod Change Mode : تغيير صلاحيات الملف أو المجلد  ==> 
+chmod permission filename 
+-------------------------------------------------------------
+/etc/sudoers
+to open it 
+- visudo 
+- vim /etc/sudoers
+عاوز اخلى شخص يكون مسئول عن اضافة المستخدمين بس فهديلة sudo للجزء دة بس 
+---------------------------------------------------------------------------------------------------------------------
+permission notations
+                                                directory
+- read --> to display the content of the file  (view)
+- write --> modify the content of the file     (create)
+- execute --> run my file as an executable program 
+
+if i have a file to run it as a program i need 2 permissions 
+ - read , execute 
+if i want to go to inside a directory that is need a execute permission 
+
+chmod Change Mode : تغيير صلاحيات الملف أو المجلد  ==> 
+chmod permission filename 
+
+***symbolic mode*** 
+permissions [r:read,w:write,x:execute]
+
+- u => owner permissions
+- g => group permissions
+- o => other permissions 
+- a => all permissions 
+
++ => add
+- => remove
+= => assign permission 
+
+chmod o-r file ==>  remove read permission from file 
+chmod u+x,go+r file ==> 
+
+*****Octal mode ******
+read = 4
+write = 2
+execute = 1 
+
+      digit digit digit 
+ugo   [rwe][rwe][rwe]
+digit = r + w + e where r=4,w=2,e=1
+ugo = user+group+others
+
+umask i give it the permissions that i dont need it 
+
+umask ugo 
+umask 000 => full permissions 
+We’re putting aside the things I don’t want.
+
+if i want to delete a file i want a permission on the directory not on the file 
+
+
+virtual console : ctrl+alt [F1:F7]
+
+
+
+if we talk about a server we don't need to shut it down 
+apgrade hardware , new version (update) of os , upgrade kernel 
+
+ - shutdown -k now ===> used when i need to make maintenance ==> warning message
+ - poweroff 
+ - init 0 
+ - shutdown -h time 
+
+in the Emergency mode there is no editor available instead of vim
+
+- vi editor ==> Enter You in Emergency mode there is no GUI 
+- vim the improved of vi but in the emergency the vi is open
+
+command mode 📍
+
+edit mode (insert mode) 
+ i insert text before the cursor 
+ o opens a new blank line below cursor 
+ O opens a new line above the cursor 
+ a Appends text at the end of the line 
+ A insert text at the beginning of the line 
+ I opens a new line above the cursor 
+
+ esc ----> return you to the command mode 📍
+
+move arrow 
+h --> left
+j --> down 
+k --> up 
+i --> right 
+
+w --> forward one word  
+b --> back one word 
+e ---> end of word 
+0 ---> begin of the line 
+
+
+ctrl + F => pages forward one screen 
+ctrl + B => Page back one screen 
+ctrl + L => refresh the screen
+
+
+:/search 
+:%s/old/new/g
+
+
+------------------------------------------------------------
+Shell variables 
+ - user variable 
+ - shell variable : the shell uses this variables (environment variables)
+
+string inside the () becomes integer 
+z=ah
+((z=z*10)) 
+z = 0
+
+shell variable 
+ $HOME : Complete path of the home directory of the user logged in 
+ $PS1  : the name of the shell prompt : user@user-virtual-machine:/$ 
+  PS1="Ziad> " Ziad> 
+ $SHELL : contains the path of the default shell 
+ $PATH : contains the paths that tell the shell to know the commands like commands in \bin , \sbin
+ 
+PATH=$PATH:/home/user/Desktop
+make script file in that folder then editing the PATH to make that script being seen globally in the system
+
+export MY_VARIABLE="hello" that add new environment variable permanently 
+.bashrc => make that seen all time environment variable 
+
+env ==> print the env variables 
+
+set ==> ( Display shell variables) get the local variables and the environment variables
+
+files readed and executed when i logged in 
+- /etc/bash.bashrc  /.bashrc
+
+
+Variables stored in ~/.bashrc are permanent (persistent), but they are loaded into memory only when a new Bash interactive, non-login shell starts.
+
+
+Storage method                          Lifetime
+
+VAR=value in terminal             Current shell only
+
+export VAR=value in terminal     Current shell and child processes
+
+~/.bashrc                     Persistent for future interactive Bash shells
+
+/etc/environment              System-wide environment variables
+
+/etc/profile                  Login shells system-wide
+
+
+initialization file  :  ./profile (global configuration to root) work in gui , cli  ./bash_profile,./bash_login (for user) ==> cli only  
+
+startup file /.bashrc
+
+
+Alias is a small name for the command to make that easy to read 
+ - alias 
+ - unalias 
+
+------------------------------------------------------------------------------------------
+* source code ---> compile ----> binary file (when i run it) ----> become process
+(command source code c or assembly)
+The process take amount of the resources like cpu , ram
+
+Power On 
+ - BIOS configuration for booting the first application run 
+ - search or Bootloader for each OS has its unique bootloader for Linux (grub2) (startup code)
+ - files of the Bootloader stay in /boot
+ - Load Linux Kernel in Memory (Kernel is the core of the OS)
+ - initd or systemd (first process run on system ) initialize system stop when the device shutdown PID = 1  
+ - each process run take a PID (process id) unique on the system 
+ - Child Process , PPID Parent Process ID 
+ - when i close the parent process it's close all the child process 
+ 
+- daemons : processes that run in the background and provide services 
+- niceness value : priority of each process
+If you want the server to prioritize a specific process up—you can manage this by using niceness
+range (-20 : +19 ) 
+-20                0                   19 
+  |                |                    |
+  |                |     normal user    |
+  |                |<-------------------|
+  |                |                    |
+  |                |                    |
+high priority  default             low priority  
+----- adjust the process priority ----------
+* nice -n niceness_value command 
+
+--------- adjust the priority of a running process ------------
+* renice priority [-p pid]
+
+
+viewing processes 
+ - ps give you what's work under the (terminal)
+ - ps (process status)
+ - ps -e give me all the processes on the system 
+ - ps -f give me full information about the process 
+ - jobs give all process work under bash
+ - top like the task manager interactive search for a process about a process 
+ - pgrep pattern 
+ - pgrep -l pattern 
+ - pgrep -x pattern (exact pattern)  
+
+swap : take a part of a hard disk to make that work as ram 
+root : can make change about any range normal user change from (0:19) 
+
+
+send signals to process 
+
+- signal terminate --> close  (15)
+- sigkill endnow like close it in task manager --> delete that from ram (9)
+
+send signal to process using kill 
+- kill [-sigterm | signkill] PID 
+ - kill -9 2071
+ - pkill -9 bash 
+ - kill -l list all signals  
+
+
+run process in the background not in the foreground 
+ - firefox & => run in background 
+ - sleep number 
+
+
+Linux GUI (unity,KDE,GNOME)
+
+    ---------------
+ OS(Linux Distribution)
+    ---------------
+    ---------------
+        Kernel (device driver , process , memory management )
+    ---------------
+    ---------------
+       Hardware
+    ---------------
+
+
+https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/log/?h=v7.4-rc1
+contains the source code of the commands in Linux 
+binary file stored in Linux in Stored in PATH like :
+- /usr/local/sbin:
+- /usr/local/bin:
+- /usr/sbin:
+- /usr/bin:
+- /sbin:/bin:
+- /usr/games:
+- /usr/local/games:
+- /snap/bin
+
+-----------------------------------------------------------------------------------------------
+- ctrl + z => stop the process (pause)
+- bg %[job-id] --> complete your work in background 
+- fg %[job-id] --> complete your work in foreground
+-  ctrl + c ---> terminate process or open another terminal and send signal 
+
+to send signal to process (kill)
+Run        : the process is in work ()
+Sleep      : 
+Stop       : the process ---> have a pause 
+zombie the : process still have some data in memory 
+(the process not stop good)
+Terminated : delete the process 
+
+-----------------------------------------------------------------------------------------------
+input and outpur redirection 
+** instead of return the output in the screen by default we but that in a file redirect it **
+standard input : keyboard 
+standard output : screen 
+standart error 
+-----------------------------------------------------------------------------------------------
+grep : search on a keyword inside a file
+- grep word filename 
+- grep -n word filename : give the number of line that have that word
+- i ignore case sensitive 
+- l list file names 
+- number of times find that word 
+take a word or a regular (expression special characters) that have the same shape of the word 
+
+> output == 1> 
+>>       == 1>>
+
+error          2> 
+append error   2>> 
+
+grep iti /etc/*  1>data.txt 2>&1 
+
+&1 refrence to the data.txt
+- there error i dont need it i can but that in the recycle pen (black hole)
+ * grep iti /etc/*  1>data.txt 2>/dev/null 
+ * ls -R 1>data.txt 2>>data.txt
+redirect input instead i take that from the keyboard i send that using file
+* cat < data.txt
+------------------------------------------------------------------------------------------------
+** piepline **
+- i take the output to the command add send that as an input to another command
+ - ls -R / | grep passwd
+tee take one input and have 2 output 
+
+ls -R 2>data.txt | tee out.txt | grep passwd | more
+
+
+----------------- file commands 
+*wc ---> word count 
+ - wc -w 
+ - wc -c
+
+*diff ---> compare 2 files link GitHub 
+
+* tr ---> 
+* cut ---> extract information from text file
+- cut -d: -f1  file
+
+* sort --> بيرتب اى حاجة داخلة لة ترتيب ابجدى 
+--------------------------------------------------------------------------------
+Compress = ضغط وتقليل الحجم.
+
+Archive = تجميع وأرشفة وتنظيم الملفات.
+
+how to compress a group of files or directories 
+- compress ----> zipping the file 
+ * compress filename
+ * zcat filename.Z --> show the content of the zipped file
+- uncompress ----> to unzipping the file 
+ * uncompress filename.Z 
+
+gzip ----> compress file .gz 
+ * gzip filename 
+ * gunzip filename 
+
+** bzip2 filename .bz2 ----> 4.7K
+** bunzip2 filename 
+time bzip2 filename 
+.txt----> 12k
+.Z ----> 6k
+.gz----> 4.7K
+
+to get the original file and the compressed file 
+zip compress to the files and directories all the other make one of them only 
+* zip file.zip filename
+
+to compress directories 
+1- make backup or archive 📂 collect all the directory data in a one box 
+2- compress 
+
+cvf create visual file
+
+* tar cvf etc_backup /etc
+* tar tvf etc_backup 
+* tar xvf etc_backup
+
+du -sh filename.bz2
+
+
+- tar cjvf backup.tar.bz2 /etc  (archive , compress)
+- tar xjvf backup.tar.bz2 /etc  (archive , compress)
+-----------------------------------------------------------
+search on the system 
+
+- find / -name "etc" 2>/dev/null
+- find / -type f -name "etc" 2>/dev/null (any thing of type file)
+
+locate filename -----> Find a file by name
+sudo updatedb
+locate make a Binary search and have a database should updated after a new 
+file added to search on it  locate is faster 
+-----------------------------------------------------------
+package manager :   
+in windows the exe , msi that i can install in windows
+when i need to install application 
+(redhat,fedorcentos) .rpm 
+(ubuntu,debian) .deb 
+
+key for applocation and the secure
+
+RPM : low package manager (الغيشم او اللى مش فاه حاجة هو اللى بتعامل مع الماشيين هو اللى بيمل انستتل فعلى)
+
+فى حد تانى احث منة هيككون cloud pased have a repo 
+YUM : high leve package manager 
+بنزل الاعتمادية ويوح يدى ال rpm الاداة اللى تتحمل 
+
+
+RPM 
+- secure with the (key)
+- debendent packages 
+- if not found install it manually 
+
+sudo rpm --check sig
+
+wget install a something i give that the url without open the browser 
+
+
+
+/opt ---> like program file 
+some of keys found in 
+/etc/vti/rpm-gpg
+
+yum have cashing , repositories (cloud or flashmemory or harddisk)
+search about the something that you want to install and ask what is the key that she need
+
+/etc/yum-configure if you have another repository add that in that file 
+the same in (apt) 
+
+
+1. Local package : A local package is a .deb file that already exists on your computer.
+- sudo apt install ./google-chrome-stable_current_amd64.deb
+
+2. Repository package (not local) : 2. Repository package (not local)
+- sudo apt install google-chrome-stable
+
+3. How to search for a package globally?
+ - apt search chrome
+ - apt show google-chrome-stable
+
+
+The installed Chrome files
+After installation, Chrome's files are distributed across system directories, for example:
+
+Location                          Purpose
+
+/usr/bin/google-chrome       Chrome launch command
+
+/usr/bin/google-chrome-stable    Main launcher
+
+/opt/google/chrome/           Chrome application files
+
+/usr/share/applications/      Chrome desktop shortcut
+
+contains application files, such as its executable and supporting resources
+
+
+- boot  ✅
+- cdrom  
+- dev   ✅
+- etc   ✅
+- home  ✅
+- usr   ✅
+  - lib    
+  - lib32  
+  - lib64  
+  - libx32  
+  - bin  ✅
+  - sbin  ✅
+- lost+found  
+- media  
+- mnt  
+- opt   ✅
+- proc  
+- root  ✅
+- run   ✅
+
+- snap  
+- srv  
+- swapfile  
+- sys  
+- tmp   ✅
+- var   ✅  
+ ----------------------------------------------------------------------------------------------------------------
+bash ---> automation tools make you control commands on the script
+- ps -eo pmem,pcpu,vsize,id,cmd
+- pstree
+- building command 
+- external command 
+- Elias command 
+
+system and services
+ - terminal that open from GUI ---> vts 
+ - terminal that open from server ---> tty
+run kernel of Linux without gui 
+
+1. Boot Linux without a GUI
+- sudo systemctl set-default multi-user.target
+- sudo reboot
+2. switch back to GUI mode:
+- sudo systemctl set-default graphical.target
+- sudo reboot
+
+
+-------------------------------------------------------------------------------------------------------------------
+sed : tools help me a some helping inside a file like [ cat , grep , head , tail ]
+- sed -n 'p' file (if p but -n)
+- sed '' file (if p but -n)
+- sed -e 's/ziado/g' -e '/oamr/d' hello
+print , delete , modification 
+
+
+--------------------------------
+types of shell : (c-shell , bash sh , zsh , python)
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+- bash Debug 
+- start git bash 
+- bash Beautify 
+
+
+
+
+
+
+
+
+
+
+
+
